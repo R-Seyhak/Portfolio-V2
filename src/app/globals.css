@@ -110,7 +110,8 @@
     padding: 0 32px 0 120px;
     width: 100%;
   }
-  @media (max-width: 1024px) {
+  /* 1023, not 1024: the side rail appears at 1024px and needs the 120px gutter */
+  @media (max-width: 1023px) {
     .section-container { padding: 0 24px; }
   }
   @media (max-width: 520px) {
@@ -1567,8 +1568,25 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
 .hero-lede { margin-top: 8px; }
 .hero-stats { margin-top: 30px; }
 
+/* Side by side, the Hero's real limit is height: laptops are as wide as desktops
+   but much shorter (a 1920×1080 screen at 125% gives about 1536×726). Sized by
+   width alone, the text overflowed the fold while the height-bound avatar shrank.
+   So the headline, the vertical rhythm and the avatar's stage also follow the
+   viewport height. From about 940px tall, every value below reaches the
+   desktop size. */
 @media (min-width: 900px) {
-  .hero { --hero-size: clamp(46px, 4.9vw, 72px); }
+  .hero {
+    --hero-size: clamp(46px, min(4.9vw, 9vh), 72px);
+    /* Spacing follows the headline: 24px at full size, never below 20px */
+    --hero-step: clamp(20px, calc(var(--hero-size) / 3), 24px);
+    /* The avatar's stage. Below ~940px tall it shrinks about half as fast as the
+       viewport, so short screens keep a large figure (~650px at 726px). Taller
+       screens keep the original 100svh - 170px. */
+    --hero-stage: clamp(540px, max(calc(100svh - 170px), calc(57svh + 235px)), 800px);
+    /* Tall screens keep their offset. On short ones the stage is centred in the
+       space below the 60px header. */
+    padding-top: clamp(56px, min(11vh, calc(30px + 50svh - var(--hero-stage) / 2)), 112px);
+  }
   .hero-grid {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
     grid-template-rows: auto auto;
@@ -1578,9 +1596,22 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
   .hero-intro { grid-column: 1; grid-row: 1; align-self: end; }
   .hero-details { grid-column: 1; grid-row: 2; }
   .hero-rotator { display: grid; justify-content: start; }
-  .hero-lede { margin-top: 24px; font-size: 17px; }
-  .hero-stat { padding: 0 clamp(14px, 1.7vw, 28px); }
-  .hero-stat dd { font-size: clamp(23px, 2.1vw, 31px); }
+  .hero-eyebrow { margin-bottom: calc(var(--hero-step) * 11 / 12); }
+  .hero-lede { margin-top: var(--hero-step); font-size: 17px; }
+  .hero-actions { margin-top: calc(var(--hero-step) * 7 / 6); }
+  .hero-links { margin-top: calc(var(--hero-step) * 11 / 12); }
+  .hero-stats {
+    margin-top: calc(var(--hero-step) * 5 / 4);
+    padding-top: calc(var(--hero-step) * 11 / 12);
+  }
+  .hero-stat { padding: 0 clamp(20px, 2vw, 28px); }
+  /* Figures keep their proportion to the headline */
+  .hero-stat dd { font-size: clamp(23px, calc(var(--hero-size) * 31 / 72), 31px); }
+}
+/* Short screens: a wider measure (still under 75 characters) sets the
+   introduction in three lines instead of four */
+@media (min-width: 900px) and (max-height: 860px) {
+  .hero-lede { max-width: 36em; }
 }
 
 /* Avatar */
@@ -1596,7 +1627,7 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
   .av-stage {
     grid-column: 2; grid-row: 1 / span 2;
     align-self: center;
-    height: clamp(540px, calc(100svh - 170px), 800px);
+    height: var(--hero-stage);
     max-height: none;
     margin: 0;
   }
