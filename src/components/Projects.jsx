@@ -6,6 +6,7 @@ import { PORTFOLIO } from '../data.js';
 import { Icon } from './primitives.jsx';
 import { TechPill } from './TechPill.jsx';
 import { useReducedMotion, useTilt } from './motion.js';
+import { WHEEL_TUNING, createWheelIntent, wheelPixels } from './wheelIntent.js';
 import { AvatarCompanion } from './companion/AvatarCompanion';
 
 // Loaded on first hover / focus of a thumbnail, so it costs nothing up front.
@@ -19,8 +20,10 @@ const ProjectShowcase = dynamic(loadShowcase, { ssr: false });
    from the scroll position (so the scrollbar, anchors and focus all work).
 
    While the scene is pinned, input moves exactly one project per gesture:
-     wheel / trackpad  one step per gesture; the rest of the gesture, including
-                       trackpad momentum, is absorbed
+     wheel / trackpad  small deltas add up until a gesture has travelled far
+                       enough for one step; the rest of that gesture, including
+                       trackpad momentum, is absorbed until fingers push again
+                       (wheelIntent.js holds the logic and its tuning)
      touch             one step per swipe
      keys              ↓ ↑ PageDown PageUp Space step one project
    A gesture that carries into the scene from outside stops on the project it
@@ -32,9 +35,7 @@ const SEG = 0.36;          // viewport-heights of scroll per project while pinne
 const ENTER_AT = 0.3;      // project 1 plays in once the scene's top passes 30% of the viewport
 const ENTER_AT_SMALL = 0.8; // on small screens, as soon as the stage starts to appear
 const HYST = 0.1;          // fraction of a stretch to overshoot before switching (no flicker at edges)
-const WHEEL_MIN = 24;      // px of wheel travel before a gesture counts as intent
-const GESTURE_GAP = 180;   // ms without wheel input that ends a gesture
-const STEP_GAP = 650;      // ms between steps, so each transition lands
+const STEP_GAP = WHEEL_TUNING.cooldown; // ms between steps from any input, so each transition lands
 const SWIPE_MIN = 44;      // px of finger travel for a touch step
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -63,6 +64,9 @@ function useProjectSteps(count, titles, reduced) {
 
     const update = () => {
       raf = 0;
+      // Never read a project from where a held or entering wheel gesture just
+      // moved the page, even if its scroll event hasn't run yet.
+      if (!pinBack()) catchEntry();
       const vh = R.scene.offsetHeight || window.innerHeight;
       const top = R.track.getBoundingClientRect().top;
       let next;
@@ -105,14 +109,21 @@ function useProjectSteps(count, titles, reduced) {
       window.scrollTo(0, y);
       root.style.scrollBehavior = behavior;
     };
+    // Show project i and put the page on its rest.
+    const settleOn = (i, g = geometry()) => {
+      apply(i);
+      jumpTo(g.docTop + i * SEG * g.vh);
+      update();
+    };
+    const wheel = createWheelIntent();
     let lastStep = 0;
     const step = (dir) => {
       const g = geometry();
       const next = shownIndex(g) + dir;
       if (next < 0 || next >= count) return false;
-      jumpTo(g.docTop + next * SEG * g.vh);
       lastStep = performance.now();
-      update();
+      wheel.noteStep(lastStep);
+      settleOn(next, g);
       return true;
     };
 
@@ -122,48 +133,76 @@ function useProjectSteps(count, titles, reduced) {
     let lastSwipe = 0;
     let wasInside = inPin(geometry());
     let wasAbove = geometry().top > 0;
-    let wheelMode = 'native';   // 'step' | 'hold' | 'native' for the current wheel gesture
+    // Chrome and Safari only let the first wheel event of a gesture be
+    // cancelled; when that one scrolled the page (it began outside the scene),
+    // the rest of the gesture scrolls whatever the handler does. While the
+    // scene holds such a gesture, put the page back on the project's rest
+    // (on scroll, and before update() reads the position). The scene is
+    // sticky, so the round trip doesn't show.
+    let unheld = false;   // the wheel gesture being held can't be cancelled
     const catchEntry = () => {
       const g = geometry();
       const inside = inPin(g);
       const now = performance.now();
-      if (inside && !wasInside && (now - lastWheel < 400 || now - lastSwipe < 1500)) {
-        jumpTo(g.docTop + (wasAbove ? 0 : count - 1) * SEG * g.vh);
-        lastStep = now;
-        wheelMode = 'hold';
-        lastSwipe = 0;
-        update();
+      const entering = inside && !wasInside;
+      wasInside = inside;                 // before settleOn(), which runs update() and so this again
+      if (!inside) {
+        wasAbove = g.top > 0;
+        wheel.release();                  // nothing to absorb while the scene isn't pinned
       }
-      wasInside = inPin(geometry());
-      if (!wasInside) wasAbove = geometry().top > 0;
+      if (entering && (now - lastWheel < 400 || now - lastSwipe < 1500)) {
+        lastStep = now;
+        wheel.hold(wasAbove ? 1 : -1, now);
+        unheld = now - lastWheel < 400;   // the wheel gesture that carried in scrolled the page itself
+        lastSwipe = 0;
+        settleOn(wasAbove ? 0 : count - 1, g);
+      }
     };
-    const onScroll = () => { catchEntry(); schedule(); };
+    const pinBack = () => {
+      if (!unheld || active < 0 || !wheel.owns(performance.now())) return false;
+      const g = geometry();
+      const rest = g.docTop + active * SEG * g.vh;
+      if (Math.abs(window.scrollY - rest) < 1) return false;
+      jumpTo(rest);
+      wasInside = true;
+      return true;
+    };
+    const onScroll = () => { if (!pinBack()) catchEntry(); schedule(); };
 
-    let wheelDir = 0;
-    let wheelSum = 0;
+    const canStepNow = (dir) => {
+      update();   // decide from the current position, not last frame's
+      return canStep(geometry(), dir);
+    };
+    // A gesture that reached the threshold during the cooldown steps as soon
+    // as the cooldown ends, even if no further event arrives (a mouse notch).
+    let flushTimer = 0;
+    const armFlush = (now) => {
+      clearTimeout(flushTimer);
+      const at = wheel.due();
+      if (at === null) return;
+      flushTimer = setTimeout(() => {
+        const dir = wheel.flush(performance.now(), canStepNow);
+        if (dir) step(dir);
+      }, at - now);
+    };
     const onWheel = (e) => {
       if (e.ctrlKey || e.target.closest?.('[data-native-scroll]')) return;
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-      if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
+      const { x, y } = wheelPixels(e, window.innerHeight);
+      if (!y || Math.abs(x) > Math.abs(y)) return;
       const now = performance.now();
-      const dir = Math.sign(dy);
-      const g = geometry();
-      if (now - lastWheel > GESTURE_GAP || dir !== wheelDir) {
-        update();   // decide from the current position, not last frame's
-        wheelDir = dir;
-        wheelSum = 0;
-        // Small deltas shortly after a step, or right after the previous
-        // gesture ended, are the tail of trackpad momentum, not a new swipe.
-        const momentumTail = inPin(g) && Math.abs(dy) < 12 &&
-          (now - lastStep < 1100 || now - lastWheel < 450);
-        wheelMode = momentumTail ? 'hold' : canStep(g, dir) ? 'step' : 'native';
-      }
       lastWheel = now;
-      if (wheelMode === 'native') return;    // outside the scene, or releasing at either end
-      e.preventDefault();
-      if (wheelMode === 'hold' || now - lastStep < STEP_GAP) return;
-      wheelSum += dy;
-      if (Math.abs(wheelSum) >= WHEEL_MIN && step(dir)) wheelMode = 'hold';
+      // When the input happened, even if the page was busy and handles it late
+      // (older browsers stamp events with the epoch instead: fall back to now).
+      const t = e.timeStamp > 0 && e.timeStamp <= now + 1 ? e.timeStamp : now;
+      // A cancelable event starts a new gesture (or is part of one the scene
+      // already cancels): nothing from an earlier gesture is left to hold.
+      if (e.cancelable) unheld = false;
+      const action = wheel.feed(y, t, canStepNow, !e.cancelable);
+      unheld = action !== 'native' && !e.cancelable;
+      if (action === 'native') return;     // outside the scene, or releasing at either end
+      if (e.cancelable) e.preventDefault();
+      if (action === 'step') step(Math.sign(y));
+      else armFlush(now);
     };
 
     let touchY = 0;
@@ -190,7 +229,7 @@ function useProjectSteps(count, titles, reduced) {
         if (touchMode === 'native') return;
       }
       if (e.cancelable) e.preventDefault();
-      if (!touchStepped && Math.abs(dy) >= SWIPE_MIN && performance.now() - lastStep >= STEP_GAP * 0.6) {
+      if (!touchStepped && Math.abs(dy) >= SWIPE_MIN && performance.now() - lastStep >= STEP_GAP) {
         touchStepped = step(Math.sign(dy));
       }
     };
@@ -212,7 +251,7 @@ function useProjectSteps(count, titles, reduced) {
       update();
       if (!canStep(geometry(), dir)) return;
       e.preventDefault();
-      if (performance.now() - lastStep >= STEP_GAP * 0.6) step(dir);
+      if (performance.now() - lastStep >= STEP_GAP) step(dir);
     };
 
     const listen = (on) => {
@@ -244,6 +283,7 @@ function useProjectSteps(count, titles, reduced) {
     return () => {
       io.disconnect();
       listen(false);
+      clearTimeout(flushTimer);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [count, reduced]);
