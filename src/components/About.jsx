@@ -29,8 +29,12 @@ function useAboutMotion() {
     const reveal = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        e.target.setAttribute('data-in', '');
         reveal.unobserve(e.target);
+        // A block with a photo waits until it can paint, so the wipe never
+        // uncovers an empty card (a photo that fails to load reveals anyway).
+        const img = e.target.querySelector('img');
+        const ready = img ? img.decode().catch(() => {}) : Promise.resolve();
+        ready.then(() => e.target.setAttribute('data-in', ''));
       });
     }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
     targets.forEach((el) => reveal.observe(el));
@@ -105,11 +109,10 @@ export function About() {
                   <div className="ab-portrait">
                     <div className="ab-portrait-par">
                       <img
-                        src="/photos/about.png"
+                        src="/photos/about.webp"
                         alt="Portrait of Rith Seyhak"
                         width={850}
                         height={1106}
-                        loading="lazy"
                         decoding="async"
                       />
                     </div>

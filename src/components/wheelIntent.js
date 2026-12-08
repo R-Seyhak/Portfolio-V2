@@ -21,9 +21,10 @@
           that breaks off sooner and resumes is the page having been busy:
           the browser delivers what it missed in one go.
       Pace alone doesn't decide it, because momentum lasts a different time on
-      every device. No pause ends a gesture whose events the browser won't let
-      the page cancel: Chrome and Safari start every new gesture with a
-      cancelable event.
+      every device. No pause ends a trackpad gesture whose events the browser
+      won't let the page cancel: Chrome and Safari start every new swipe with a
+      cancelable event. (A mouse wheel keeps one such sequence going for as
+      long as it turns, so a notch after a pause still starts a new gesture.)
    3. Pace. Steps are at least `cooldown` ms apart. A gesture that reaches the
       threshold sooner waits and steps when the cooldown ends (see due/flush).
 
@@ -49,6 +50,12 @@ export const WHEEL_TUNING = {
 const STREAM = 40;      // ms: events closer than this are one continuous stream (trackpad)
 const CARRY = 1000;     // ms: a stream of momentum that breaks off for less than this carries on
 const MAX_SPAN = 1000;  // ms: the longest time a speed sample averages over
+
+/** Whether two deltas are the same size, or one a whole multiple of the other. */
+const sameSize = (a, b) => {
+  const r = Math.max(a, b) / Math.min(a, b);
+  return Math.abs(r - Math.round(r)) < 0.002;
+};
 
 /** Wheel deltas in CSS px, whatever unit the browser reported them in. */
 export function wheelPixels(e, pageHeight, lineHeight = WHEEL_TUNING.lineHeight) {
@@ -112,7 +119,8 @@ export function createWheelIntent(tuning = WHEEL_TUNING) {
      * @param {number} t   event time in ms (the event's timeStamp)
      * @param {(dir: number) => boolean} canStep  whether the timeline can move one project that way now
      * @param {boolean} [continues]  the event can't be cancelled, so no gap
-     *   before it ends the gesture (only a new push or a reversal does)
+     *   before it ends a trackpad gesture (only a new push, a reversal or a
+     *   wheel notch does)
      * @returns {'native' | 'hold' | 'step'}  leave the event to the browser,
      *   swallow it, or swallow it and move one project in the direction of dy
      */
@@ -120,19 +128,23 @@ export function createWheelIntent(tuning = WHEEL_TUNING) {
       const d = Math.sign(dy);
       const m = Math.abs(dy);
       const dt = Math.max(t - lastT, 0);
+      // Wheel notches (deltas that reach the threshold on their own, one after
+      // another) have no momentum to read: only a pause or a reversal separates them.
+      const notches = m >= T.threshold && prev >= T.threshold;
+      // A mouse wheel's notches are all one size (or a whole multiple of it, when
+      // the browser merged a few); momentum never repeats a delta exactly.
+      const wheelTurn = notches && sameSize(m, prev);
+      prev = m;
       // Momentum that was streaming before a gap and goes on after it is the
       // same gesture: the page was busy, and the browser merged what it missed.
       // A new swipe after a real pause still shows as the speed climbing again.
-      const carried = coast && d === coast.dir && (continues || (streak >= 3 && dt < CARRY));
-      let fresh = dt >= T.gestureGap && !carried && !continues;   // input paused: that gesture is over
+      // A notch after a pause is always a new turn of the wheel.
+      const carried = coast && d === coast.dir && !wheelTurn && (continues || (streak >= 3 && dt < CARRY));
+      let fresh = dt >= T.gestureGap && !carried && (wheelTurn || !continues);   // input paused: that gesture is over
       if (fresh) { coast = null; travel *= 0.5 ** (dt / T.fade); }
       streak = dt < STREAM ? streak + 1 : carried ? streak : 0;
       lastT = t;
       sample(t, d, m, dt);
-      // Wheel notches (deltas that reach the threshold on their own, one after
-      // another) have no momentum to read: only a pause or a reversal separates them.
-      const notches = m >= T.threshold && prev >= T.threshold;
-      prev = m;
 
       if (coast) {
         if (d === coast.dir && (notches || !pushesAgain())) { follow(); return 'hold'; }
