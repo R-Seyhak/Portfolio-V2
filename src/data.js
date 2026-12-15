@@ -18,6 +18,12 @@ export const PORTFOLIO = {
     ],
   },
 
+  // One PDF serves the header's preview and its download.
+  resume: {
+    href: "/files/resume.pdf",
+    filename: "CV-Rith-Seyhak.pdf",
+  },
+
   navLinks: [
     { label: "Home", id: "home" },
     { label: "About", id: "about" },

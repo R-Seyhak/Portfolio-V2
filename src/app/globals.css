@@ -1106,6 +1106,237 @@
   .sc-btn:hover, .sc-next:hover .sc-next-arrow, .sc-thumb:hover { translate: none; }
 }
 
+/* ---------- Résumé preview ----------
+   A full-window reading view: one fixed hairline toolbar, then the pages
+   centred on the warm paper tone, as large as still reads comfortably. */
+.rv { padding: 0; }
+.rv-sheet {
+  display: flex; flex-direction: column;
+  overflow: hidden;                 /* the page area scrolls, the toolbar stays */
+  border-radius: 0;
+  box-shadow: none;
+  animation-name: rv-in;
+}
+@keyframes rv-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.rv-bar {
+  flex: none;
+  display: flex; align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  min-height: 68px;
+  padding: 10px clamp(14px, 3vw, 36px);
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-line);
+  -webkit-user-select: none;
+          user-select: none;
+}
+.rv-head { min-width: 0; margin-right: auto; }
+.rv-kicker {
+  font: italic 400 14px/1.2 var(--font-display);
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+.rv-headline { display: flex; align-items: baseline; gap: 12px; margin-top: 3px; min-width: 0; }
+.rv-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--c-ink);
+  white-space: nowrap;
+}
+.rv-meta {
+  display: inline-flex; align-items: center; gap: 12px;
+  font: italic 400 14px/1 var(--font-display);
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+.rv-meta::before { content: ""; width: 1px; height: 13px; background: var(--c-line-2); }
+
+/* Controls: plain glyphs in groups, parted by hairlines, no boxes */
+.rv-tools { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 18px); }
+.rv-group { display: inline-flex; align-items: center; gap: 2px; }
+.rv-sep { flex: none; width: 1px; height: 18px; background: var(--c-line-2); }
+.rv-btn, .rv-value {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--c-ink);
+  transition: color .2s ease, background-color .2s ease;
+}
+.rv-btn { width: 32px; }
+.rv-value {
+  min-width: 50px; padding: 0 4px;
+  font: italic 400 14.5px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+}
+.rv-page-no { min-width: 40px; }
+.rv-slash { margin: 0 4px; color: var(--c-ink-3); }
+.rv-btn:hover:not(:disabled), .rv-zval:hover:not(:disabled) { color: var(--c-accent-ink); background: var(--c-bg-2); }
+.rv-btn:disabled, .rv-zval:disabled { color: var(--c-ink-3); opacity: .5; cursor: default; }
+
+.rv-download {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid currentColor;
+  font-size: 13.5px; font-weight: 600;
+  color: var(--c-ink);
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.rv-download svg { transition: transform .3s var(--ease-soft); }
+.rv-download:hover { color: var(--c-accent); }
+.rv-download:hover svg { transform: translateY(2px); }
+.rv-btn:focus-visible, .rv-zval:focus-visible, .rv-download:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* Narrower: the page count already says "of 2", so the meta line goes */
+@media (max-width: 899px) { .rv-meta { display: none; } }
+
+/* Phones: one compact row (position, zoom, download, close); the title
+   stays for screen readers, and scrolling does the page turning */
+@media (max-width: 639px) {
+  .rv-bar { min-height: 56px; padding-block: 8px; gap: 8px; }
+  .rv-head {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rv-tools { flex: 1; justify-content: space-between; gap: 8px; }
+  .rv-sep, .rv-pager-btn, .rv-download-ext { display: none; }
+  .rv-btn { width: 30px; }
+  .rv-value { min-width: 44px; padding: 0 2px; }
+}
+@media (max-width: 359px) { .rv-pager { display: none; } }
+
+/* The page area */
+.rv-doc {
+  flex: 1; min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-2) transparent;
+  background: var(--c-bg-2);
+  outline: none;
+  touch-action: pan-x pan-y;        /* pinching zooms the document, not the screen */
+}
+.rv-doc:focus-visible { box-shadow: inset 0 0 0 2px var(--c-accent); }
+/* As wide as the widest page, so a zoomed page scrolls sideways in full */
+.rv-pages {
+  display: flex; flex-direction: column; align-items: center;
+  gap: clamp(16px, 2.2vw, 32px);
+  width: max-content; min-width: 100%;
+  padding: clamp(12px, 2.6vw, 40px) clamp(10px, 3.5vw, 56px) clamp(32px, 5vw, 72px);
+}
+.rv-pages[data-loading] { width: auto; }
+.rv-page {
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  position: relative;
+  flex: none;
+  background: #fff;                 /* paper is white in every theme */
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--c-line) 85%, transparent),
+    0 1px 2px oklch(0% 0 0 / .04),
+    0 22px 44px -30px oklch(0% 0 0 / .24);
+}
+.rv-canvas {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+.rv-canvas[data-ready] { opacity: 1; }
+.rv-canvas canvas { display: block; width: 100%; height: 100%; }
+.rv-link { position: absolute; z-index: 2; border-radius: 2px; }
+.rv-link:hover { background: color-mix(in oklch, var(--c-accent) 9%, transparent); }
+.rv-link:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+
+/* Loading / unavailable: a blank sheet the size the page will be */
+.rv-ghost {
+  display: grid; place-items: start center;
+  width: min(100%, 1191px);         /* the fitted page width (150 %) */
+  aspect-ratio: 1 / 1.4142;
+  padding: min(24%, 200px) 24px 24px;   /* message in the upper part, in view */
+  background: var(--c-bg);
+  text-align: center;
+  font: italic 400 15.5px/1.5 var(--font-display);
+  color: var(--c-ink-2);
+}
+.rv-ghost a { color: var(--c-ink); border-bottom: 1px solid currentColor; transition: color .2s ease; }
+.rv-ghost a:hover { color: var(--c-accent-ink); }
+.rv-ghost-hint { display: block; margin-top: 6px; color: var(--c-ink-3); animation: sc-fade .4s ease both; }
+
+/* pdf.js text layer (from pdfjs-dist's pdf_viewer.css, flattened): invisible
+   text laid exactly over the drawing, for selection, find and screen readers. */
+.rv-page .textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  color-scheme: only light;
+  position: absolute; inset: 0;
+  z-index: 1;
+  overflow: clip;
+  opacity: 1;
+  text-align: initial;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: none;
+          text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+}
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+          user-select: text;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  z-index: 1;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent { display: contents; }
+.textLayer span[role="img"] { -webkit-user-select: none; user-select: none; cursor: default; }
+.textLayer ::selection { background: color-mix(in oklch, var(--c-accent) 30%, transparent); color: transparent; }
+.textLayer br::selection { background: transparent; }
+.textLayer .endOfContent {
+  display: block;
+  position: absolute; inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  -webkit-user-select: none;
+          user-select: none;
+}
+.textLayer.selecting .endOfContent { top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-canvas, .rv-btn, .rv-value, .rv-download, .rv-download svg, .rv-ghost a { transition: none; }
+  .rv-download:hover svg { transform: none; }
+  .rv-ghost-hint { animation: none; }
+}
+
 /* ---------- Reduced motion: no pinning, a plain list ---------- */
 @media (prefers-reduced-motion: reduce) {
   .pj-track { height: auto !important; }
@@ -1223,9 +1454,74 @@
   color: var(--c-ink);
   transition: color .2s ease;
 }
-.site-resume svg { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 .site-resume:hover { color: var(--c-accent); }
-.site-resume:hover svg { transform: translateY(2px); }
+
+/* ---------- Résumé menu ----------
+   One trigger (the underlined "Résumé" in the header, and in the mobile
+   menu's footer) opening a small paper card with two described actions. */
+.rmenu-wrap { position: relative; display: inline-flex; }
+.rmenu-trigger { display: inline-flex; align-items: center; gap: 7px; }
+.rmenu-trigger svg { transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.rmenu-trigger:not([aria-expanded="true"]):hover svg { transform: translateY(1.5px); }
+.rmenu-trigger[aria-expanded="true"] { color: var(--c-accent-ink); }
+.rmenu-trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.rmenu-nojs { display: none; }
+@media (scripting: none) {
+  .rmenu-wrap { display: none; }
+  .rmenu-nojs { display: inline-flex; }
+}
+
+.rmenu {
+  position: absolute; z-index: 5;
+  top: calc(100% + 16px); right: -14px;
+  width: 292px;
+  padding: 6px;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  box-shadow: 0 16px 36px -24px oklch(0% 0 0 / .28);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity .18s ease, transform .28s var(--ease-soft), visibility 0s linear .28s;
+}
+.rmenu--up { top: auto; bottom: calc(100% + 14px); right: 0; transform: translateY(4px); }
+.rmenu[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .18s ease, transform .28s var(--ease-soft);
+}
+.rmenu-item {
+  display: grid; grid-template-columns: 20px 1fr; column-gap: 12px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  color: var(--c-ink);
+  outline: none;
+  transition: background-color .2s ease;
+}
+.rmenu-icon {
+  display: grid; place-items: center;
+  height: 19px;                       /* centred on the title's first line */
+  color: var(--c-ink-2);
+  transition: color .2s ease;
+}
+.rmenu-icon svg { transition: transform .3s var(--ease-soft); }
+.rmenu-text { display: grid; gap: 3px; min-width: 0; }
+.rmenu-title { font: 600 14px/19px var(--font-sans); letter-spacing: -0.005em; }
+.rmenu-desc { font: italic 400 14px/1.35 var(--font-display); color: var(--c-ink-2); }
+.rmenu-sep { height: 1px; margin: 3px 12px; background: var(--c-line); }
+.rmenu-item:hover, .rmenu-item:focus-visible { background: var(--c-bg-2); }
+.rmenu-item:hover .rmenu-icon, .rmenu-item:focus-visible .rmenu-icon { color: var(--c-accent-ink); }
+.rmenu-item--download:hover .rmenu-icon svg { transform: translateY(2px); }
+.rmenu-item:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+
+/* Phones: the header's card spans the bar instead of hanging off the trigger */
+@media (max-width: 479px) {
+  .site-header .rmenu-wrap { position: static; }
+  .site-header .rmenu { top: calc(100% + 4px); left: 12px; right: 12px; width: auto; }
+}
 
 .site-menu { display: inline-flex; align-items: center; gap: 10px; color: var(--c-ink); }
 .site-menu-icon { position: relative; width: 16px; height: 8px; }
@@ -1243,8 +1539,11 @@
 
 .site-name:focus-visible,
 .site-jump:focus-visible,
-.site-resume:focus-visible,
 .site-menu:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; border-radius: 2px; }
+/* Focus comes back to the résumé trigger each time its menu or the preview
+   closes, so a ring would linger there: the accent colour marks it instead. */
+.site-resume:focus-visible,
+.mnav-resume:focus-visible { outline: none; color: var(--c-accent-ink); }
 
 /* =========================================================
    MOBILE MENU (< 1024px, replaces the side rail)
@@ -1289,6 +1588,7 @@
   margin-top: auto;
   padding-top: 24px;
   display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 14px 20px;
 }
 .mnav-resume { font-size: 14px; font-weight: 600; color: var(--c-ink); border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
 
@@ -2263,7 +2563,10 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .section-header[data-rv] { opacity: 1; translate: none; transition: none; }
   .sk-filter,
-  .tl-cert, .ct-input, .ct-submit, .ct-submit svg, .ct-copy, .ct-social, .site-resume { transition: none !important; }
+  .tl-cert, .ct-input, .ct-submit, .ct-submit svg, .ct-copy, .ct-social, .site-resume,
+  .rmenu, .rmenu[data-open], .rmenu-trigger svg, .rmenu-item, .rmenu-icon, .rmenu-icon svg { transition: none !important; }
+  .rmenu, .rmenu--up { transform: none; }
+  .rmenu-item--download:hover .rmenu-icon svg { transform: none; }
   .tl-cert:hover, .ct-submit:hover:not(:disabled), .ct-submit:active:not(:disabled),
   .ct-copy:hover, .ct-social:hover, .site-resume:hover, .sk-filter:hover { translate: none !important; }
   .ct-submit:hover:not(:disabled) svg { transform: none; }

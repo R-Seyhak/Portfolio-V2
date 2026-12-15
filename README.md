@@ -36,7 +36,7 @@ The layout adapts down to phone size, respects reduced-motion settings, and the 
 - **Framework:** Next.js 14 (App Router, static export) and React 18
 - **Styling:** Tailwind CSS and hand-written CSS
 - **3D and animation:** Three.js, React Three Fiber and Drei, with custom scroll and CSS motion. The avatar model was made with Meshy (CC BY 4.0).
-- **Libraries:** EmailJS for the contact form, React Icons
+- **Libraries:** EmailJS for the contact form, PDF.js for the résumé preview, React Icons
 - **Development tools:** TypeScript, ESLint, PostCSS
 
 The Skills section on the site is a different list: it maps what I use in my own work, from React, Angular and Flutter to NestJS, PostgreSQL and Unity.

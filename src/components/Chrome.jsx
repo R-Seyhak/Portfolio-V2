@@ -1,8 +1,20 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo, useCallback, Fragment } from 'react';
+import dynamic from 'next/dynamic';
 import { PORTFOLIO } from '../data.js';
 import { useActiveSection, cn, Icon } from './primitives.jsx';
+import { useReducedMotion } from './motion.js';
+import { loadPdfjs } from './resume/loadPdfjs.js';
+import { ResumeMenu } from './ResumeMenu.jsx';
+
+// The preview and pdf.js load when the résumé menu first opens.
+const loadResumePreview = () => import('./ResumePreview.jsx');
+const ResumePreview = dynamic(loadResumePreview, { ssr: false });
+const preloadResume = () => {
+  loadResumePreview();
+  loadPdfjs().catch(() => {});   // the preview shows its own error if this fails
+};
 
 const NAV_ICONS = {
   home: (
@@ -52,15 +64,36 @@ function useScrolled(threshold = 8) {
 
 /**
  * Editorial header: name first, role as a quiet line, then an understated
- * status, the command-palette jump and the résumé link. Transparent at the
+ * status, the command-palette jump and the résumé menu (preview or
+ * download). Transparent at the
  * top of the page; gains a soft backdrop and hairline once scrolled.
  */
 export function TopBar({ onOpenCmdK }) {
-  const { person, navLinks } = PORTFOLIO;
+  const { person, navLinks, resume } = PORTFOLIO;
   const scrolled = useScrolled();
   const active = useActiveSection(navLinks.map((n) => n.id));
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  const reduced = useReducedMotion();
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const resumeReturn = useRef(null);
+  const menuButton = useRef(null);
+
+  // The preview links point at the PDF itself, so a new-tab click (or a visit
+  // without JavaScript) still reaches it; a plain click opens the preview.
+  const openResume = useCallback((e, returnTo) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    resumeReturn.current = returnTo ?? e.currentTarget;
+    preloadResume();
+    setMenuOpen(false);
+    setResumeOpen(true);
+  }, []);
+  const closeResume = useCallback(() => {
+    setResumeOpen(false);
+    resumeReturn.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <>
@@ -75,13 +108,11 @@ export function TopBar({ onOpenCmdK }) {
           <button type="button" className="site-jump" onClick={onOpenCmdK} aria-label="Open command palette">
             Jump to <kbd>⌘K</kbd>
           </button>
-          <a className="site-resume" href="/files/resume.pdf" download="CV-Rith-Seyhak.pdf" aria-label="Download résumé (PDF)">
-            Résumé
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 4v14M6 12l6 6 6-6" />
-            </svg>
-          </a>
+          <ResumeMenu triggerClassName="site-resume" onIntent={preloadResume} onPreview={openResume} />
+          {/* Without JavaScript the menu can't open: a plain download stands in. */}
+          <a className="site-resume rmenu-nojs" href={resume.href} download={resume.filename}>Résumé (PDF)</a>
           <button
+            ref={menuButton}
             type="button"
             className="site-menu"
             aria-expanded={menuOpen}
@@ -93,13 +124,19 @@ export function TopBar({ onOpenCmdK }) {
           </button>
         </div>
       </header>
-      <MobileMenu open={menuOpen} onClose={closeMenu} active={active} />
+      <MobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        active={active}
+        onPreviewResume={(e) => openResume(e, menuButton.current)}
+      />
+      {resumeOpen && <ResumePreview reduced={reduced} onClose={closeResume} />}
     </>
   );
 }
 
 /** Compact navigation for screens without the side rail. */
-function MobileMenu({ open, onClose, active }) {
+function MobileMenu({ open, onClose, active, onPreviewResume }) {
   const { navLinks } = PORTFOLIO;
   const firstRef = useRef(null);
 
@@ -145,7 +182,14 @@ function MobileMenu({ open, onClose, active }) {
       </ol>
       <div className="mnav-foot">
         <span className="site-status site-status--show"><i aria-hidden="true" />Open to work</span>
-        <a href="/files/resume.pdf" download="CV-Rith-Seyhak.pdf" tabIndex={open ? 0 : -1} className="mnav-resume">Résumé (PDF) ↓</a>
+        <ResumeMenu
+          placement="up"
+          active={open}
+          tabIndex={open ? 0 : -1}
+          triggerClassName="mnav-resume"
+          onIntent={preloadResume}
+          onPreview={onPreviewResume}
+        />
       </div>
     </div>
   );
