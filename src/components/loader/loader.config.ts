@@ -3,7 +3,8 @@ export const LOADER_WEIGHTS = {
   app: 10,
   fonts: 5,
   code: 15,
-  model: 60,
+  model: 40,
+  studio: 20,
   scene: 10,
 } as const;
 
@@ -33,5 +34,9 @@ export const LOADER_CONFIG = {
   holdMs: 320,
   fadeMs: 650,
   fadeReducedMs: 160,
-  modelHref: '/models/rith-avatar.glb',
+  /** Downloaded early, at low priority. Each task's bytes add up to its progress. */
+  downloads: {
+    model: ['/models/rith-avatar.glb'],
+    studio: ['/studio/rith-studio.glb', '/studio/rith-studio-animations.glb'],
+  },
 } as const;

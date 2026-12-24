@@ -1,0 +1,183 @@
+{
+  "environment": {
+    "file": "rith-studio.glb",
+    "bytes": 769508,
+    "nodes": 137,
+    "meshes": 70,
+    "draw_calls": 111,
+    "triangles": 26790,
+    "materials": 42,
+    "textures": 27,
+    "animations": 0,
+    "extensions": [
+      "EXT_meshopt_compression",
+      "KHR_materials_specular",
+      "EXT_texture_webp"
+    ]
+  },
+  "animations": {
+    "bytes": 323920,
+    "clips": [
+      {
+        "name": "SeatedTyping",
+        "seconds": 8.0,
+        "loop": true,
+        "note": "typing, breathing, glances at both screens"
+      },
+      {
+        "name": "SeatedIdle",
+        "seconds": 4.0,
+        "loop": true,
+        "note": "hands resting on the keys"
+      },
+      {
+        "name": "SeatedMouseUse",
+        "seconds": 4.4,
+        "loop": false,
+        "note": "reaches for the mouse, three clicks"
+      },
+      {
+        "name": "SeatedStretch",
+        "seconds": 3.0,
+        "loop": false,
+        "note": "arms overhead"
+      },
+      {
+        "name": "SeatedLookAtVisitor",
+        "seconds": 0.7,
+        "loop": false,
+        "note": "over the right shoulder"
+      },
+      {
+        "name": "ChairPushBack",
+        "seconds": 0.933,
+        "loop": false,
+        "note": "rolls back and turns to the exit"
+      },
+      {
+        "name": "StandUp",
+        "seconds": 1.2,
+        "loop": false,
+        "note": "nose over toes, then up"
+      },
+      {
+        "name": "WalkForward",
+        "seconds": 1.467,
+        "loop": false,
+        "note": "three steps, ends on Idle"
+      },
+      {
+        "name": "WalkBack",
+        "seconds": 1.667,
+        "loop": false,
+        "note": "from Idle, backs up to the chair"
+      },
+      {
+        "name": "SitDown",
+        "seconds": 2.333,
+        "loop": false,
+        "note": "sits, rolls in, hands to keys"
+      },
+      {
+        "name": "SeatedDoze",
+        "seconds": 2.7,
+        "loop": false,
+        "note": "nods off"
+      },
+      {
+        "name": "SeatedSleep",
+        "seconds": 5.0,
+        "loop": true,
+        "note": "asleep over folded arms"
+      },
+      {
+        "name": "StartledWake",
+        "seconds": 1.5,
+        "loop": false,
+        "note": "jolts awake, back to typing"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "check": "avatar file untouched",
+      "passed": true,
+      "result": "072282bb38cc87cd"
+    },
+    {
+      "check": "shading atlas",
+      "passed": true,
+      "result": "DeskTop 0.70, Rug 1.00, ShelfBoard 0.58, DeskMat 0.58, ChairCushion 0.91"
+    },
+    {
+      "check": "handovers",
+      "passed": true,
+      "result": "20 joins, worst 2.86 deg and 0.0 mm (StandUp to WalkForward)"
+    },
+    {
+      "check": "foot sliding",
+      "passed": true,
+      "result": "at most 5.0 mm in a frame (WalkBack 1.20s Right)"
+    },
+    {
+      "check": "rest transforms",
+      "passed": true,
+      "result": "54 bones, largest difference 1.2e-06"
+    },
+    {
+      "check": "hierarchy",
+      "passed": true,
+      "result": "matches the avatar"
+    },
+    {
+      "check": "no second avatar",
+      "passed": true,
+      "result": "the animation file has no mesh"
+    },
+    {
+      "check": "clips",
+      "passed": true,
+      "result": "ChairPushBack, SeatedDoze, SeatedIdle, SeatedLookAtVisitor, SeatedMouseUse, SeatedSleep, SeatedStretch, SeatedTyping, SitDown, StandUp, StartledWake, WalkBack, WalkForward"
+    },
+    {
+      "check": "exported motion",
+      "passed": true,
+      "result": "every frame within 0.056 deg and 0.10 mm of the solved pose (SeatedTyping Chest 0.40s)"
+    },
+    {
+      "check": "clipping",
+      "passed": true,
+      "result": "ChairCushion 13 mm (SitDown 1.83s), ChairShell 10 mm (ChairPushBack 0.17s), DeskTop 6 mm (SeatedMouseUse 3.00s), KeyboardCase 6 mm (SeatedTyping 2.17s)"
+    },
+    {
+      "check": "clear of the furniture on foot",
+      "passed": true,
+      "result": "0 mm (nothing)"
+    },
+    {
+      "check": "named parts",
+      "passed": true,
+      "result": "all present"
+    },
+    {
+      "check": "no avatar in environment",
+      "passed": true,
+      "result": "no skin, no bones"
+    },
+    {
+      "check": "texture coordinates",
+      "passed": true,
+      "result": "every textured part has them"
+    },
+    {
+      "check": "separate picture and shading maps",
+      "passed": true,
+      "result": "pictures never use the shading atlas"
+    },
+    {
+      "check": "applied scale",
+      "passed": true,
+      "result": "every node is at scale 1"
+    }
+  ]
+}

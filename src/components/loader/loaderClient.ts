@@ -3,9 +3,9 @@ import type { LoaderTask } from './loader.config';
 
 interface SiteLoaderApi {
   revealed: boolean;
-  /** The model download the loader started, if any. */
-  model: Promise<ArrayBuffer> | null;
-  cancelModel: () => void;
+  /** The model downloads the loader started, by address. */
+  files: Record<string, Promise<ArrayBuffer> | undefined>;
+  cancelFiles: () => void;
   /** A task's real progress (0..1), or null if its size is unknown. */
   progress: (task: LoaderTask, fraction: number | null) => void;
   done: (...tasks: LoaderTask[]) => void;
@@ -27,15 +27,15 @@ export const loaderDone = (...tasks: LoaderTask[]) => loader()?.done(...tasks);
 
 export const isSiteRevealed = () => loader()?.revealed ?? true;
 
-/** Hands over the loader's model download once, so it is never fetched twice. */
-export function takeModelDownload() {
-  const api = loader();
-  const download = api?.model ?? null;
-  if (api) api.model = null;
+/** Hands over one of the loader's downloads, once, so no file is fetched twice. */
+export function takeDownload(url: string) {
+  const files = loader()?.files;
+  const download = files?.[url] ?? null;
+  if (files) delete files[url];
   return download;
 }
 
-export const cancelModelDownload = () => loader()?.cancelModel();
+export const cancelModelDownloads = () => loader()?.cancelFiles();
 
 const subscribe = (callback: () => void) => loader()?.onReveal(callback) ?? (() => undefined);
 

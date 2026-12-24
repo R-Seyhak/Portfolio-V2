@@ -1,5 +1,7 @@
 /** Settings shared by every 3D element on the page, so they all look like one world. */
-export const DPR_RANGE: [number, number] = [1, 1.5];
+export const DPR_RANGE = { desktop: [1, 1.75], mobile: [1, 1.25] } as const;
+/** Below this width a screen gets the mobile range. */
+export const MOBILE_DPR_BELOW_PX = 900;
 
 export const LIGHTING = {
   /** Overall brightness. Change this first. */

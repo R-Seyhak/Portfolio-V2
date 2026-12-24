@@ -33,6 +33,8 @@ export interface SceneViewProps {
   active: boolean;
   className?: string;
   onError?: () => void;
+  /** Replaces the shared lights in this View only. */
+  lighting?: ReactNode;
   children: ReactNode;
 }
 
@@ -42,7 +44,7 @@ export interface SceneViewProps {
  * shared lighting. Each View needs its own default camera.
  */
 export const SceneView = forwardRef<HTMLElement, SceneViewProps>(function SceneView(
-  { id, active, className, onError, children },
+  { id, active, className, onError, lighting, children },
   ref,
 ) {
   useEffect(() => {
@@ -54,7 +56,7 @@ export const SceneView = forwardRef<HTMLElement, SceneViewProps>(function SceneV
     <View ref={ref as never} className={className} visible={active}>
       <ViewBoundary onError={onError}>
         <Suspense fallback={null}>
-          <StageLighting />
+          {lighting ?? <StageLighting />}
           {children}
         </Suspense>
       </ViewBoundary>

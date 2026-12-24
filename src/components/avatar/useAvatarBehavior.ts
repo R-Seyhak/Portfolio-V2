@@ -10,6 +10,13 @@ const CANCEL_CLICK_GUARD_MS = 700;
 const REACTION_ORDER: ReactionName[] = ['thumbsUp', 'shrug', 'brainLoading', 'wave'];
 const IDLE_MOVES = ['lookAround', 'checkWatch'] as const;
 
+export interface AvatarBehaviorOptions {
+  /** What clicks trigger, in order. Must not change between renders. */
+  reactions?: ReactionName[];
+  /** Takes over from falling asleep once the visitor has been still for SLEEP.idleMs. */
+  onRest?: () => boolean;
+}
+
 const isIdleMove = (mode: AvatarMode) => mode === 'lookAround' || mode === 'checkWatch';
 
 /**
@@ -29,6 +36,7 @@ export function useAvatarBehavior(
   live: boolean,
   onScreen: boolean,
   reducedMotion: boolean,
+  { reactions = REACTION_ORDER, onRest }: AvatarBehaviorOptions = {},
 ) {
   const [mode, setModeState] = useState<AvatarMode>('idle');
   const modeRef = useRef<AvatarMode>('idle');
@@ -51,8 +59,12 @@ export function useAvatarBehavior(
     setMode('idle');
   }, [setMode]);
 
+  const onRestRef = useRef(onRest);
+  onRestRef.current = onRest;
+
   const fallAsleep = useCallback(() => {
     if (modeRef.current !== 'idle') return false;
+    if (onRestRef.current) return onRestRef.current();
     const started = avatarRef.current?.perform('fallingAsleep', () => {
       if (modeRef.current !== 'fallingAsleep') return;
       if (avatarRef.current?.perform('sleeping')) setMode('sleeping');
@@ -107,8 +119,8 @@ export function useAvatarBehavior(
     }
 
     const order = reducedMotion
-      ? REACTION_ORDER.filter((name) => name !== 'wave')
-      : REACTION_ORDER;
+      ? reactions.filter((name) => name !== 'wave')
+      : reactions;
     const next = order[nextReaction.current % order.length];
     const started =
       next === 'wave'
@@ -120,7 +132,7 @@ export function useAvatarBehavior(
     } else if (isIdleMove(current)) {
       setMode('idle');
     }
-  }, [avatarRef, finishReaction, reducedMotion, setMode]);
+  }, [avatarRef, finishReaction, reactions, reducedMotion, setMode]);
 
   // Visitor activity only stamps a time, so constant mouse movement costs nothing.
   useEffect(() => {

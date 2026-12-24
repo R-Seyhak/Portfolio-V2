@@ -2,14 +2,18 @@ import { statSync } from 'fs';
 import { join } from 'path';
 import { LOADER_CONFIG } from './loader.config';
 
-// Read at build time, so byte progress stays right even if the host compresses the
-// model (Content-Length is then the compressed size) or the model file is replaced.
-function modelSizeOnDisk() {
-  try {
-    return statSync(join(process.cwd(), 'public', LOADER_CONFIG.modelHref)).size;
-  } catch {
-    return 0;
+// Read at build time, so byte progress stays right even if the host compresses a
+// file (Content-Length is then the compressed size) or the file is replaced.
+function sizesOnDisk() {
+  const sizes: Record<string, number> = {};
+  for (const url of Object.values(LOADER_CONFIG.downloads).flat()) {
+    try {
+      sizes[url] = statSync(join(process.cwd(), 'public', url)).size;
+    } catch {
+      sizes[url] = 0;
+    }
   }
+  return sizes;
 }
 
 /**
@@ -93,8 +97,8 @@ function expire(){
 var control=null;
 var api=window.__siteLoader={
   revealed:false,
-  model:null,
-  cancelModel:function(){if(control)control.abort();api.model=null},
+  files:{},
+  cancelFiles:function(){if(control)control.abort();api.files={}},
   progress:function(n,f){
     if(revealed||!(n in tasks))return;
     if(f===null){el.setAttribute('data-indeterminate','');return}
@@ -129,30 +133,45 @@ font.onload=function(){
 };
 d.head.appendChild(font);
 
-// The one model download. It runs at low priority so the app's code arrives first,
-// and React hands the finished bytes to the existing GLTF loader.
-if(window.WebGLRenderingContext&&window.fetch&&window.AbortController&&(!location.hash||location.hash==='#home')){
-  control=new AbortController();
-  api.model=fetch(c.modelHref,{priority:'low',signal:control.signal}).then(function(res){
+// The model downloads. They run at low priority so the app's code arrives first,
+// and React hands the finished bytes to the GLTF loader.
+function download(task,url,got,sizes){
+  return fetch(url,{priority:'low',signal:control.signal}).then(function(res){
     if(!res.ok)throw new Error('HTTP '+res.status);
-    var size=res.headers.get('content-encoding')?c.modelBytes:(parseInt(res.headers.get('content-length'),10)||c.modelBytes);
-    if(!res.body||!res.body.getReader){api.progress('model',null);return res.arrayBuffer()}
-    var reader=res.body.getReader(),chunks=[],got=0;
+    function report(){
+      var have=0,all=0,known=true;
+      Object.keys(sizes).forEach(function(u){have+=Math.min(got[u],sizes[u]);all+=sizes[u];known=known&&sizes[u]>0});
+      // The last few percent are held back for decoding the model.
+      api.progress(task,known?have/all*.94:null);
+    }
+    if(!res.body||!res.body.getReader){
+      return res.arrayBuffer().then(function(b){got[url]=b.byteLength;report();return b});
+    }
+    var reader=res.body.getReader(),chunks=[];
     function pump(){
       return reader.read().then(function(part){
         if(part.done)return;
-        chunks.push(part.value);got+=part.value.length;
-        // The last few percent are held back for decoding the model.
-        api.progress('model',size?Math.min(got/size,1)*.94:null);
+        chunks.push(part.value);got[url]+=part.value.length;
+        report();
         return pump();
       });
     }
     return pump().then(function(){
-      var bytes=new Uint8Array(got),at=0;
+      var bytes=new Uint8Array(got[url]),at=0;
       chunks.forEach(function(p){bytes.set(p,at);at+=p.length});
       return bytes.buffer;
     });
   });
-  api.model.catch(function(err){if(err.name!=='AbortError')console.warn('[site-loader] Model download failed: '+err.message)});
 }
-})(${JSON.stringify({ ...LOADER_CONFIG, modelBytes: modelSizeOnDisk() })});`;
+if(window.WebGLRenderingContext&&window.fetch&&window.AbortController&&(!location.hash||location.hash==='#home')){
+  control=new AbortController();
+  Object.keys(c.downloads).forEach(function(task){
+    var got={},sizes={};
+    c.downloads[task].forEach(function(u){got[u]=0;sizes[u]=c.sizes[u]});
+    c.downloads[task].forEach(function(u){
+      api.files[u]=download(task,u,got,sizes);
+      api.files[u].catch(function(err){if(err.name!=='AbortError')console.warn('[site-loader] '+u+' failed: '+err.message)});
+    });
+  });
+}
+})(${JSON.stringify({ ...LOADER_CONFIG, sizes: sizesOnDisk() })});`;

@@ -1,29 +1,14 @@
-import type { ArmGoal, CameraFraming } from './avatar.types';
+import type { ArmGoal } from './avatar.types';
 
 /**
  * Every visual and timing setting for the avatar lives here.
- * To swap the character, replace the file at MODEL_URL and FALLBACK_SRC.
+ * To swap the character, replace the file at MODEL_URL.
  */
 export const MODEL_URL = '/models/rith-avatar.glb';
-export const FALLBACK_SRC = '/avatar/rith-avatar-preview.webp';
-export const FALLBACK_SIZE = { width: 327, height: 829 } as const;
-export const AVATAR_LABEL = '3D avatar of Rith Seyhak';
-
-/** Matches the Hero's stacked layout in globals.css. */
-export const MOBILE_BELOW_PX = 900;
-
-export const CAMERA_FOV = 30;
-
-export const FRAMING: { desktop: CameraFraming; mobile: CameraFraming } = {
-  desktop: { position: [0, 0.95, 3.1], target: [0, 0.72, 0], minAspect: 0.62, scale: 1 },
-  mobile: { position: [0, 0.9, 3.25], target: [0, 0.71, 0], minAspect: 0.7, scale: 1 },
-};
 
 export const ANIMATION = {
   /** Seconds to blend between body clips. */
   crossfade: 0.3,
-  /** Pause after the avatar is shown, so the wave starts once the fade-in is done. */
-  greetingDelayMs: 750,
   /** How quickly held expressions such as the hover smile ease in and out. */
   expressionSpeed: 7,
   hoverSmile: 0.3,

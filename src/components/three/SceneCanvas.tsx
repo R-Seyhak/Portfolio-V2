@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerformanceMonitor, View } from '@react-three/drei';
-import { DPR_RANGE, LIGHTING } from './scene.config';
+import { DPR_RANGE, LIGHTING, MOBILE_DPR_BELOW_PX } from './scene.config';
 import { reportSceneFailure, useSceneCanvas } from './sceneStore';
 import { SharedEnvironment } from './StageLighting';
 
@@ -65,7 +65,10 @@ function placeLayer(layer: HTMLDivElement | null) {
  */
 export default function SceneCanvas() {
   const { rendering, visible } = useSceneCanvas();
-  const [dpr, setDpr] = useState<number | [number, number]>(DPR_RANGE);
+  const [dpr, setDpr] = useState<number | [number, number]>(() => {
+    const range = window.innerWidth < MOBILE_DPR_BELOW_PX ? DPR_RANGE.mobile : DPR_RANGE.desktop;
+    return [range[0], range[1]];
+  });
 
   return (
     <div ref={placeLayer} className="scene-layer">

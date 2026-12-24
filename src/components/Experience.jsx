@@ -29,7 +29,7 @@ export function Experience() {
           <div className="timeline" ref={timelineRef}>
             <span className="timeline-fill" aria-hidden="true" />
             {experience.map((e) => (
-              <div key={e.id} className="timeline-item" data-type={e.type}>
+              <div key={e.id} id={e.id === 'cadt' ? 'education' : undefined} className="timeline-item" data-type={e.type}>
                 <div className="tl-when font-display italic text-[14px] text-ink-3 pt-1">
                   <span className="capitalize">{e.type}</span>
                   <span className="tl-date block text-ink font-medium mt-1 text-[14px] whitespace-nowrap">{e.duration}</span>

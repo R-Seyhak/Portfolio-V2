@@ -24,7 +24,8 @@ The look is minimal and editorial, closer to a well-set printed page than a typi
 
 ## Things to try
 
-- **Say hi to the avatar.** A 3D version of me stands in the hero. It follows your cursor, turns when you drag it, and reacts to clicks with a thumbs-up, a shrug or a wave. Leave it alone and it looks around, checks its watch, and eventually dozes off. A smaller one waits beside the Work heading.
+- **Interrupt me at work.** The site opens on a 3D version of me typing at my desk. Tap me, or wait four seconds, and I get up, walk over and wave. After that I react to clicks, turn when you drag me, go back to work when left alone, and eventually nod off at the keyboard. A smaller me waits beside the Work heading.
+- **Try the things on the desk.** The left screen, the phone and the controller lead to projects, the code to my technologies, the books to my education and the pinboard to About. The lamp turns the studio to late-night light.
 - **Explore the Skills Constellation.** The technologies I work with, laid out in 3D and connected to the tools they're used alongside. Filter by category, or select a node to see related technologies and the projects that use it.
 - **Scroll through the work.** Projects take the stage one at a time on a pinned, scroll-driven scene. Open one for a full-screen view with its gallery, or hover a tech pill to light it up in the constellation.
 - **Press Ctrl / ⌘ + K.** A command palette for jumping between sections, switching between Paper, Sepia and Dark themes, or opening my links.
@@ -35,7 +36,7 @@ The layout adapts down to phone size, respects reduced-motion settings, and the 
 
 - **Framework:** Next.js 14 (App Router, static export) and React 18
 - **Styling:** Tailwind CSS and hand-written CSS
-- **3D and animation:** Three.js, React Three Fiber and Drei, with custom scroll and CSS motion. The avatar model was made with Meshy (CC BY 4.0).
+- **3D and animation:** Three.js, React Three Fiber and Drei, with custom scroll and CSS motion. The avatar model was made with Meshy (CC BY 4.0). The studio around it, and the avatar's movement in it, were built in Blender with Python.
 - **Libraries:** EmailJS for the contact form, PDF.js for the résumé preview, React Icons
 - **Development tools:** TypeScript, ESLint, PostCSS
 
@@ -74,6 +75,18 @@ NEXT_PUBLIC_EMAILJS_SERVICE_ID=...
 NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=...
 NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=...
 ```
+
+### Rebuild the studio
+
+The desk, the props and the avatar's motion come from scripts in `tools/blender/`. You only need this to change them, because the exported files are in the repository. It needs Blender 5.3 or newer, and runs from the project root:
+
+```bash
+blender --background --python tools/blender/build_studio.py
+```
+
+Add `-- --motion` to render the motion films too, or `-- --compare-cameras` to only render the cameras in `CAMERA_VARIANTS` side by side.
+
+Sizes, colours and the camera are in `tools/blender/studio/config.py`. Timing, lighting, links and the greeting (eye contact, joint limits, expressions) are in `src/components/studio/studio.config.ts`. Each build checks its own output and writes the results to `assets/studio/build-report.json`.
 
 ## Say hello
 

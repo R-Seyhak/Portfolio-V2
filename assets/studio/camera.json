@@ -1,0 +1,40 @@
+{
+  "frame": {
+    "width": 2048,
+    "height": 1280,
+    "aspect": 1.6
+  },
+  "three": {
+    "fov": 34.0,
+    "position": [
+      -2.063,
+      2.854,
+      -3.077
+    ],
+    "target": [
+      0.1932,
+      1.2611,
+      -0.6148
+    ]
+  },
+  "blender": {
+    "lens_mm": 39.25,
+    "sensor_fit": "VERTICAL",
+    "sensor_height_mm": 24.0,
+    "location": [
+      -2.063,
+      3.077,
+      2.854
+    ],
+    "rotation_euler_deg": [
+      64.5,
+      -0.0,
+      -137.5
+    ]
+  },
+  "angles": {
+    "off_rear_axis_deg": 42.5,
+    "pitch_down_deg": 25.5,
+    "roll_deg": 0
+  }
+}

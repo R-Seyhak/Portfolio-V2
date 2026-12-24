@@ -236,6 +236,7 @@
 }
 /* Node centre sits on the line's centre (8.5px into .timeline): with a 17px
    node, its left edge is exactly -padding-left (40px, or 28px on phones). */
+#education { scroll-margin-top: 96px; }
 .timeline-item::before {
   content: "";
   position: absolute;
@@ -1667,34 +1668,17 @@
 .hero {
   --hero-display: var(--font-display);
   --hero-body: var(--font-sans);
-  --hero-size: clamp(40px, 5.5vw, 76px);
+  --hero-size: clamp(42px, 12.4vw, 76px);
   --hero-ease: cubic-bezier(.2,.8,.2,1);
+  padding-bottom: 24px;
 }
-/* very small phones: keep the headline on two lines */
-@media (max-width: 350px) { .hero { --hero-size: 10.5vw; } }
 
-/* Eyebrow: status as a quiet italic line, not a badge */
 .hero-eyebrow {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-  margin: 0 0 22px;
-  font-family: var(--hero-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 17px;
-  line-height: 1.4;
+  margin: 0 0 18px;
+  font: italic 400 18px/1.4 var(--hero-display);
   letter-spacing: -0.005em;
-  color: var(--c-ink-3);
+  color: var(--c-ink-2);
 }
-.hero-eyebrow-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: oklch(66% 0.17 150);
-  box-shadow: 0 0 0 3px oklch(66% 0.17 150 / 0.16);
-  flex-shrink: 0;
-}
-.hero-eyebrow-status { color: var(--c-ink-2); }
-.hero-eyebrow-sep { color: var(--c-line-2); }
-@media (max-width: 350px) { .hero-eyebrow { gap: 8px; font-size: 16px; } }
 
 /* Headline */
 .hero-title {
@@ -1704,251 +1688,240 @@
   font-variation-settings: "opsz" 144;
   line-height: 1.04;
   letter-spacing: -0.035em;
+  white-space: nowrap;
   color: var(--c-ink);
 }
-.hero-index {
-  display: inline-block;
-  margin-left: 10px;
-  vertical-align: top;
-  transform: translateY(calc(var(--hero-size) * 0.2));
-  font: italic 400 14px/1 var(--hero-display);
-  font-variation-settings: normal;
-  letter-spacing: 0;
-  color: var(--c-ink-3);
-}
-
-/* Rotating keyword: all words share one grid cell (see Hero.jsx) */
-.hero-rotator {
-  display: inline-grid;
-  white-space: nowrap;
-}
-.hero-word {
-  grid-area: 1 / 1;
-  padding-right: 0.06em;            /* room for the italic overhang */
+.hero-title em {
+  display: block;
   font-style: italic;
-  color: var(--c-accent);
-}
-.hero-word--ghost { visibility: hidden; }
-/* the outgoing word is nearly gone before the next one arrives */
-.hero-word--in  { animation: hero-word-in .9s var(--hero-ease) .3s both; }
-.hero-word--out { animation: hero-word-out .4s cubic-bezier(.4,0,1,1) both; }
-@keyframes hero-word-in {
-  from { opacity: 0; transform: translateY(0.24em); filter: blur(6px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes hero-word-out {
-  from { opacity: 1; transform: none; filter: blur(0); }
-  to   { opacity: 0; transform: translateY(-0.16em); filter: blur(4px); }
+  color: var(--c-accent-ink);
 }
 
-/* Introduction */
 .hero-lede {
-  margin-top: 28px;
-  max-width: 540px;
-  font-family: var(--hero-body);
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 1.7;
-  letter-spacing: -0.01em;
+  margin-top: 20px;
+  font: 400 17px/1.6 var(--hero-body);
   color: var(--c-ink-2);
-  text-wrap: pretty;
-}
-/* A small step up in weight and tone, so the opening reads as part of the sentence */
-.hero-lede strong {
-  font-weight: 500;
-  color: color-mix(in oklch, var(--c-ink) 55%, var(--c-ink-2));
 }
 
-/* Statistics: a ruled strip, serif values over mono labels */
-.hero-stats {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: start;
-  row-gap: 24px;
-  width: 100%;
-  max-width: 620px;
-  margin: 48px 0 0;
-  padding-top: 22px;
-  border-top: 1px solid var(--c-line);
-}
-.hero-stat {
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 0 32px;
-  border-left: 1px solid var(--c-line);
-}
-.hero-stat:first-child { padding-left: 0; border-left: 0; }
-.hero-stat dt {
-  font: italic 400 14px/1 var(--hero-display);
-  color: var(--c-ink-3);
-}
-.hero-stat dd {
-  margin: 0;
-  font-family: var(--hero-display);
-  font-weight: 400;
-  font-size: clamp(26px, 2.4vw, 34px);
-  font-variation-settings: "opsz" 72;   /* sturdier hairlines at this size */
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: var(--c-ink);
-  white-space: nowrap;
-}
-@media (max-width: 720px) {
-  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-stat { padding: 0 0 0 20px; }
-  .hero-stat:nth-child(odd) { padding-left: 0; border-left: 0; }
-}
-
-/* Actions: two clear buttons, then quiet text links */
-.hero-actions {
-  display: flex; flex-wrap: wrap; align-items: center;
-  gap: 12px;
-  margin-top: 28px;
-}
+/* Actions */
 .hero-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 46px;
-  padding: 0 22px;
+  gap: 9px;
+  min-height: 48px;
+  margin-top: 26px;
+  padding: 0 24px;
   border: 1px solid var(--c-line-2);
   border-radius: 999px;
-  font: 500 14.5px/1 var(--hero-body);
+  font: 500 15px/1 var(--hero-body);
   color: var(--c-ink);
   transition: translate .25s var(--hero-ease), color .2s ease, background-color .2s ease,
-    border-color .2s ease, box-shadow .25s ease;
+              border-color .2s ease;
 }
 .hero-btn--primary {
-  border-color: var(--c-ink);
   background: var(--c-ink);
+  border-color: var(--c-ink);
   color: var(--c-bg);
-  box-shadow: inset 0 1px 0 oklch(100% 0 0 / .14), 0 10px 18px -12px oklch(0% 0 0 / .5);
 }
+.hero-btn svg { transition: transform .25s var(--hero-ease); }
 @media (hover: hover) {
-  .hero-btn:hover { translate: 0 -2px; border-color: var(--c-accent); color: var(--c-accent); }
+  .hero-btn:hover { translate: 0 -2px; }
   .hero-btn--primary:hover {
-    border-color: var(--c-ink);
-    color: var(--c-bg);
-    box-shadow: inset 0 1px 0 oklch(100% 0 0 / .14), 0 16px 24px -14px oklch(0% 0 0 / .55);
+    background: var(--c-accent-deep);
+    border-color: var(--c-accent-deep);
+    color: #fff;
   }
+  .hero-btn:hover svg { transform: translate(2px, -2px); }
 }
 .hero-btn:active { translate: 0 1px; }
 .hero-links {
-  display: flex; flex-wrap: wrap; align-items: center;
-  column-gap: 24px; row-gap: 12px;
+  display: flex; flex-wrap: wrap;
+  gap: 10px 22px;
   margin-top: 22px;
 }
-
 .hero-link {
   display: inline-flex; align-items: center; gap: 6px;
-  padding-bottom: 3px;
+  padding: 3px 0;
   border-bottom: 1px solid var(--c-line-2);
   font: 500 14px/1.2 var(--hero-body);
   color: var(--c-ink-2);
   transition: color .2s ease, border-color .2s ease;
 }
+@media (min-width: 1024px) { .hero-link--palette { display: none; } }
 .hero-link svg { transition: transform .25s var(--hero-ease); }
-.hero-link:hover { color: var(--c-accent); border-color: var(--c-accent); }
+.hero-link:hover { color: var(--c-accent-ink); border-color: var(--c-accent); }
 .hero-link:hover svg { transform: translate(2px, -2px); }
-
 .hero-btn:focus-visible,
 .hero-link:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; }
 
-/* Layout: stacked on phones and tablets, text and avatar side by side above */
-.hero { padding-top: clamp(84px, 11vh, 112px); padding-bottom: 24px; }
-.hero-shell { max-width: 1320px; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-.hero-marquee { margin-top: 32px; }
-/* The entrance is movement only: the loading screen's fade handles the opacity */
-.hero-intro, .hero-details { animation: hero-rise .75s var(--hero-ease) both; }
-.hero-details { animation-delay: .05s; }
+/* Layout: text above the studio on phones and tablets, inside it on wider screens */
+.hero-scene { position: relative; padding-top: clamp(84px, 11vh, 112px); }
+.hero-intro {
+  position: relative; z-index: 2;
+  padding: 0 24px;
+  /* The entrance is movement only: the loading screen's fade handles the opacity */
+  animation: hero-rise .75s var(--hero-ease) both;
+}
+@media (max-width: 520px) { .hero-intro { padding: 0 18px; } }
+.hero-marquee { margin-top: 0; }
 @keyframes hero-rise {
   from { transform: translateY(12px); }
   to   { transform: none; }
 }
-html[data-site-loading] :is(.hero-intro, .hero-details, .av-visual) { animation-play-state: paused; }
-html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
-.hero-lede { margin-top: 8px; }
-.hero-stats { margin-top: 30px; }
+html[data-site-loading] .hero-intro { animation-play-state: paused; }
+html[data-site-loading] :is(.scene-canvas, .st-fallback) { transition: none; }
 
-/* Side by side, the Hero's real limit is height: laptops are as wide as desktops
-   but much shorter (a 1920×1080 screen at 125% gives about 1536×726). Sized by
-   width alone, the text overflowed the fold while the height-bound avatar shrank.
-   So the headline, the vertical rhythm and the avatar's stage also follow the
-   viewport height. From about 940px tall, every value below reaches the
-   desktop size. */
 @media (min-width: 900px) {
-  .hero {
-    --hero-size: clamp(46px, min(4.9vw, 9vh), 72px);
-    /* Spacing follows the headline: 24px at full size, never below 20px */
-    --hero-step: clamp(20px, calc(var(--hero-size) / 3), 24px);
-    /* The avatar's stage. Below ~940px tall it shrinks about half as fast as the
-       viewport, so short screens keep a large figure (~650px at 726px). Taller
-       screens keep the original 100svh - 170px. */
-    --hero-stage: clamp(540px, max(calc(100svh - 170px), calc(57svh + 235px)), 800px);
-    /* Tall screens keep their offset. On short ones the stage is centred in the
-       space below the 60px header. */
-    padding-top: clamp(56px, min(11vh, calc(30px + 50svh - var(--hero-stage) / 2)), 112px);
+  .hero { --hero-size: clamp(44px, min(5vw, 9.6vh), 92px); }
+  .hero-scene {
+    display: flex; align-items: center;
+    /* The marquee stays in view under the studio */
+    height: max(540px, calc(100svh - 78px));
+    padding: 60px 0 0;
   }
-  .hero-grid {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
-    grid-template-rows: auto auto;
-    column-gap: clamp(20px, 3vw, 56px);
-    align-content: center;
+  .hero-intro {
+    width: 40%;
+    padding: 0 0 clamp(0px, 4vh, 48px) max(8%, 104px);
+    pointer-events: none;
   }
-  .hero-intro { grid-column: 1; grid-row: 1; align-self: end; }
-  .hero-details { grid-column: 1; grid-row: 2; }
-  .hero-rotator { display: grid; justify-content: start; }
-  .hero-eyebrow { margin-bottom: calc(var(--hero-step) * 11 / 12); }
-  .hero-lede { margin-top: var(--hero-step); font-size: 17px; }
-  .hero-actions { margin-top: calc(var(--hero-step) * 7 / 6); }
-  .hero-links { margin-top: calc(var(--hero-step) * 11 / 12); }
-  .hero-stats {
-    margin-top: calc(var(--hero-step) * 5 / 4);
-    padding-top: calc(var(--hero-step) * 11 / 12);
-  }
-  .hero-stat { padding: 0 clamp(20px, 2vw, 28px); }
-  /* Figures keep their proportion to the headline */
-  .hero-stat dd { font-size: clamp(23px, calc(var(--hero-size) * 31 / 72), 31px); }
+  .hero-intro > * { pointer-events: auto; }
+  .hero-eyebrow { margin-bottom: clamp(14px, 2.2vh, 24px); font-size: clamp(17px, 1.35vw, 22px); }
+  .hero-lede { margin-top: clamp(16px, 2.6vh, 28px); font-size: clamp(16px, 1.2vw, 20px); }
+  .hero-btn { margin-top: clamp(20px, 3.4vh, 36px); }
 }
-/* Short screens: a wider measure (still under 75 characters) sets the
-   introduction in three lines instead of four */
-@media (min-width: 900px) and (max-height: 860px) {
-  .hero-lede { max-width: 36em; }
-}
+/* The side rail only appears from 1024px */
+@media (min-width: 900px) and (max-width: 1023px) { .hero-intro { padding-left: 40px; } }
 
-/* Avatar */
-.av-stage {
+/* =========================================================
+   STUDIO
+   .st-frame is the Blender camera's picture, 2048 by 1280. These rules decide which part
+   of it the stage shows, and everything else follows: the live camera measures this box,
+   and the still picture, the links and the hints are placed inside it.
+   ========================================================= */
+.st-stage {
   position: relative;
-  width: 100%;
-  height: 55svh;
-  min-height: 340px;
-  max-height: 620px;
-  margin: 10px 0 18px;
+  container-type: size;
+  height: clamp(330px, min(104vw, 62svh), 760px);
+  margin-top: 6px;
+  -webkit-user-select: none; user-select: none;
+}
+.st-visual { position: absolute; inset: 0; overflow: clip; } /* the still picture reaches past the stage */
+.st-frame {
+  /* Stacked: from the desk's left edge to the lamp, and from the pinboard to the shoes */
+  --st-px: min(100cqw / 1040, 100cqh / 1150);
+  --st-x: calc(-860 * var(--st-px) + (100cqw - 1040 * var(--st-px)) / 2);
+  --st-y: calc(-115 * var(--st-px) + (100cqh - 1150 * var(--st-px)) / 2);
+  position: absolute;
+  left: var(--st-x); top: var(--st-y);
+  width: calc(2048 * var(--st-px));
+  height: calc(1280 * var(--st-px));
+}
+/* Tablets: short enough to show the shoes above the fold */
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .st-stage { height: clamp(330px, 52svh, 760px); }
 }
 @media (min-width: 900px) {
-  .av-stage {
-    grid-column: 2; grid-row: 1 / span 2;
-    align-self: center;
-    height: var(--hero-stage);
-    max-height: none;
+  .st-stage {
+    position: absolute; inset: 0;
+    height: auto;
     margin: 0;
   }
+  .st-frame {
+    /* Beside the text: as large as fits with the pinboard's top (132) under the 66px
+       header and row 1270 on the divider. Spare width goes mostly to the left, so the
+       plant stays by the right edge, and spare height goes mostly above. */
+    --st-px: min(100cqw / 2048, (100cqh - 66px) / 1138);
+    --st-x: calc((100cqw - 2048 * var(--st-px)) * .74);
+    --st-y: calc((100cqh - 1270 * var(--st-px)) * .8);
+  }
 }
-.av-visual {
-  position: absolute; inset: 0;
-  animation: av-enter .85s var(--hero-ease) both;
+/* Only takes the hard edge off where the rug meets the divider. It ends below the shoes. */
+.st-visual::after {
+  content: "";
+  position: absolute; inset: auto 0 0;
+  height: 10px;
+  background: linear-gradient(to top, var(--c-bg), transparent);
+  pointer-events: none;
 }
-/* No scale here: the canvas measures this box while the entrance is held. */
-@keyframes av-enter {
-  from { transform: translateY(12px); }
-  to   { transform: none; }
+/* Stacked under the text, the wall's soft shadows start gently instead of at a line */
+@media (max-width: 899.98px) {
+  .st-visual::before {
+    content: "";
+    position: absolute; inset: 0 0 auto;
+    height: 14px;
+    background: linear-gradient(to bottom, var(--c-bg), transparent);
+    pointer-events: none; z-index: 1;
+  }
 }
-.av-fallback {
-  position: absolute; left: 50%; bottom: 7%;
-  width: auto; height: 83%; max-width: none;
-  transform: translateX(-50%);
-  user-select: none;
+/* Rendered wider and taller than the frame, for screens that show more of the room */
+.st-fallback {
+  position: absolute; left: -25%; top: -10%;
+  width: 150%; height: 120%; max-width: none;
   pointer-events: none;
   transition: opacity .55s ease;
 }
+.st-stage[data-state="live"] .st-fallback { opacity: 0; }
+
+/* Links and buttons over the props. They are real elements, so there is no raycasting. */
+.st-props { pointer-events: none; isolation: isolate; }
+/* The board hangs at a slant, so its box reaches over the screens. They come first there. */
+.st-spot[data-part="pinboard"] { z-index: -1; }
+.st-spot, .st-desk {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.st-spot {
+  min-width: 34px; min-height: 34px;
+  padding: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+}
+.st-spot:focus { outline: none; }
+.st-spot:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+.st-desk { cursor: pointer; border-radius: 40px; }
+.st-avatar { z-index: 1; border-radius: 40% / 22%; }
+.st-stage[data-phase="standing"] .st-avatar { cursor: grab; }
+.st-stage[data-dragging] .st-avatar { cursor: grabbing; }
+.st-stage[data-dragging] .st-avatar:focus-visible { outline: none; }
+
+/* One hint at a time, in the site's italic */
+.st-hint, .st-hail, .st-bubble {
+  position: absolute; z-index: 3;
+  margin: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  font: italic 400 16px/1.3 var(--hero-display);
+}
+.st-hint {
+  translate: -50% calc(-100% - 8px);
+  padding: 4px 11px 5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--c-bg) 92%, transparent);
+  color: var(--c-ink);
+  animation: st-hint .22s var(--hero-ease) both;
+}
+@keyframes st-hint { from { opacity: 0; transform: translateY(4px); } }
+.st-hail, .st-bubble {
+  left: var(--av-head-x, 50%); top: var(--av-head-top, 30%);
+  padding: 7px 14px 8px;
+  border: 1px solid var(--c-line);
+  border-radius: 16px 16px 16px 4px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  box-shadow: 0 6px 20px oklch(20% .02 85 / .08);
+}
+.st-hail { translate: 24px -112%; animation: st-pop 1.5s var(--hero-ease) both; }
+.st-bubble { translate: -50% calc(-100% - 62px); border-radius: 16px; animation: st-pop var(--av-life, 3.9s) var(--hero-ease) .3s both; }
+@keyframes st-pop {
+  0%   { opacity: 0; transform: translateY(8px) scale(.94); }
+  12%  { opacity: 1; transform: none; }
+  88%  { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
 /* The one shared 3D canvas, behind the page. The Hero stays transparent so it shows through. */
 .scene-layer {
   position: absolute; inset: 0;
@@ -1960,7 +1933,6 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
 .scene-canvas { opacity: 0; transition: opacity .7s ease; }
 .scene-canvas[data-visible] { opacity: 1; }
 .av-view { position: absolute; inset: 0; pointer-events: none; }
-.av-stage[data-state="live"] .av-fallback { opacity: 0; }
 .av-loader {
   position: absolute; left: 50%; bottom: 3%;
   width: 56px; height: 1px;
@@ -1979,24 +1951,6 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
-/* One real button over the character: hover, tap and keyboard, with no raycasting. */
-.av-hit {
-  position: absolute; top: 7%; bottom: 5%; left: 50%;
-  width: min(48%, 300px);
-  translate: -50% 0;
-  padding: 0;
-  border-radius: 44% / 18%;
-  background: transparent;
-  cursor: grab;
-  user-select: none;
-  touch-action: pan-y pinch-zoom;
-  -webkit-tap-highlight-color: transparent;
-}
-.av-stage[data-dragging] .av-hit { cursor: grabbing; }
-.av-hit:focus { outline: none; }
-.av-hit:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-.av-stage[data-dragging] .av-hit:focus-visible { outline: none; }
-
 /* Avatar reactions: small marks around the head, never in the way of a click */
 .av-fx {
   position: absolute; inset: 0;
@@ -2070,6 +2024,14 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
 }
 .av-zzz span:nth-child(2) { font-size: 19px; animation-delay: 1.3s; }
 .av-zzz span:nth-child(3) { font-size: 24px; color: var(--c-accent); animation-delay: 2.6s; }
+/* At the desk they rise in front of the dark code screen, so they are pale with a dark edge */
+.st-stage .av-zzz span {
+  font-size: 19px; font-weight: 500;
+  color: #eef4ff;
+  text-shadow: 0 0 3px rgb(24 32 52 / .9), 0 1px 5px rgb(24 32 52 / .55);
+}
+.st-stage .av-zzz span:nth-child(2) { font-size: 24px; }
+.st-stage .av-zzz span:nth-child(3) { font-size: 30px; color: #a9d2ff; }
 @keyframes av-z-rise {
   0%   { opacity: 0; transform: translate(0, 6px) scale(.8) rotate(-6deg); }
   18%  { opacity: .85; }
@@ -2078,11 +2040,9 @@ html[data-site-loading] :is(.scene-canvas, .av-fallback) { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-word--in { animation: none; }
-  .hero-word--out { display: none; }
-  .hero-btn, .hero-link, .hero-link svg { transition: none; }
-  .hero-intro, .hero-details, .av-visual { animation: none; }
-  .scene-canvas, .av-fallback { transition: none; }
+  .hero-btn, .hero-btn svg, .hero-link, .hero-link svg { transition: none; }
+  .hero-intro, .st-hint, .st-hail, .st-bubble { animation: none; }
+  .scene-canvas, .st-fallback { transition: none; }
   .av-loader::after { animation: none; }
   .av-thought { animation: none; }
   .av-q { animation: none; opacity: .85; }

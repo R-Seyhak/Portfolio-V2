@@ -81,6 +81,10 @@ export function About() {
       v: <>Computer Science <span className="ab-dim">— Cambodia Academy of Digital Technology, ’26</span></>,
     },
     { k: 'Focus', v: 'Full-stack · Mobile' },
+    {
+      k: 'So far',
+      v: <>{PORTFOLIO.projects.length}+ projects <span className="ab-dim">— across {PORTFOLIO.skills.length} technologies</span></>,
+    },
     { k: 'Status', v: <span className="ab-status"><i aria-hidden="true" />Open to work</span> },
   ];
 
@@ -152,7 +156,7 @@ export function About() {
                 <b>I’m Rith Seyhak</b>, a full-stack developer leaning toward design. Most of my work lives
                 at the intersection of <span className="ab-tech">Flutter</span>, <span className="ab-tech">React</span>,
                 and <span className="ab-tech">Node</span> — but I’ll pick up whatever the problem calls for, from{' '}
-                <span className="ab-tech">Unity C#</span> for a game jam to <span className="ab-tech">PostgreSQL</span> for
+                <span className="ab-tech">Unity C#</span> for a tower-defense game to <span className="ab-tech">PostgreSQL</span> for
                 a pay-as-you-go POS.
               </p>
               <p>{person.bio_long}</p>

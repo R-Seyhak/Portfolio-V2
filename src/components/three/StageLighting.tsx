@@ -25,8 +25,8 @@ export const SharedEnvironment = memo(function SharedEnvironment() {
   );
 });
 
-/** The lights for one View. Every 3D element on the page uses this same setup. */
-export function StageLighting() {
+/** Lights a View with the page's one environment map, at the shared strength. */
+export function useSharedEnvironment() {
   const scene = useThree((state) => state.scene);
 
   useLayoutEffect(() => {
@@ -36,6 +36,11 @@ export function StageLighting() {
       scene.environment = null;
     };
   }, [scene]);
+}
+
+/** The lights for one View. Every 3D element on the page uses this setup, except the Hero's studio. */
+export function StageLighting() {
+  useSharedEnvironment();
 
   return (
     <>

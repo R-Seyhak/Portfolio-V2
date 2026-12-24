@@ -8,6 +8,7 @@ import { TechPill } from './TechPill.jsx';
 import { useReducedMotion, useTilt } from './motion.js';
 import { WHEEL_TUNING, createWheelIntent, wheelPixels } from './wheelIntent.js';
 import { AvatarCompanion } from './companion/AvatarCompanion';
+import { SHOW_PROJECT } from './projectLinks';
 
 // Loaded on first hover / focus of a thumbnail, so it costs nothing up front.
 const loadShowcase = () => import('./ProjectShowcase.jsx');
@@ -290,9 +291,13 @@ function useProjectSteps(count, titles, reduced) {
 
   // Keyboard users tabbing into a project that isn't on stage: scroll to the
   // middle of that project's stretch so the scene switches to it.
-  const focusProject = useCallback((i) => {
+  const scrollToProject = useCallback((i) => {
     const R = refs.current;
-    if (reduced || !R.track || !R.scene || R.projects[i]?.hasAttribute('data-active')) return;
+    if (!R.track || !R.scene) return;
+    if (reduced) {
+      R.projects[i]?.scrollIntoView();
+      return;
+    }
     const vh = R.scene.offsetHeight;
     const trackTop = R.track.getBoundingClientRect().top + window.scrollY;
     const root = document.documentElement;
@@ -301,6 +306,9 @@ function useProjectSteps(count, titles, reduced) {
     window.scrollTo(0, trackTop + i * SEG * vh);
     root.style.scrollBehavior = behavior;
   }, [reduced]);
+  const focusProject = useCallback((i) => {
+    if (!reduced && !refs.current.projects[i]?.hasAttribute('data-active')) scrollToProject(i);
+  }, [reduced, scrollToProject]);
 
   // Only follow focus that a Tab press moved here. Focus also fires when the
   // window regains it, and following that would yank the page back to Projects
@@ -315,7 +323,7 @@ function useProjectSteps(count, titles, reduced) {
     if (performance.now() - tabbedAt.current < 400) focusProject(i);
   }, [focusProject]);
 
-  return { refs, focusProject, followTabFocus };
+  return { refs, scrollToProject, focusProject, followTabFocus };
 }
 
 /** Your part in the project, from `roles` in data.js (a string or a list). */
@@ -431,8 +439,21 @@ export function Projects({ onTechHover, onTechLeave }) {
   const titles = useMemo(() => timeline.map((p) => p.title), [timeline]);
 
   const reduced = useReducedMotion();
-  const { refs, focusProject, followTabFocus } = useProjectSteps(n, titles, reduced);
+  const { refs, scrollToProject, focusProject, followTabFocus } = useProjectSteps(n, titles, reduced);
   const R = refs.current;
+
+  // The phone and the controller on the Hero's desk each lead to their own project.
+  useEffect(() => {
+    const onShow = (e) => {
+      const i = timeline.findIndex((p) => p.id === e.detail);
+      if (i < 0) return;
+      e.preventDefault();
+      scrollToProject(i);
+      refs.current.projects[i]?.querySelector('.pj-shot-open')?.focus({ preventScroll: true });
+    };
+    window.addEventListener(SHOW_PROJECT, onShow);
+    return () => window.removeEventListener(SHOW_PROJECT, onShow);
+  }, [timeline, scrollToProject, refs]);
 
   const [showcase, setShowcase] = useState(null);   // index of the open project
   const closeShowcase = useCallback((i) => {
