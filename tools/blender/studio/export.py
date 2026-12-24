@@ -1,9 +1,11 @@
 """Writes the web GLBs. The avatar is never part of the environment file."""
 import json
+import re
 import struct
 
 import bpy
 from mathutils import Vector
+from mathutils.geometry import convex_hull_2d
 
 from . import camera
 from . import config as C
@@ -72,35 +74,130 @@ def environment(path):
     return summary(path)
 
 
+def _pixels(obj, corners=False):
+    """An object's vertices, or the corners of its box, in reference pixels."""
+    if corners:
+        points = [Vector(c) for c in obj.bound_box]
+    else:
+        solid = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        points = [v.co.copy() for v in solid.to_mesh().vertices]
+        solid.to_mesh_clear()
+    for point in points:
+        p = obj.matrix_world @ point
+        yield camera.project((p.x, p.z, -p.y))[:2]
+
+
+def _meshes(names):
+    todo = [bpy.data.objects[n] for n in names]
+    while todo:
+        obj = todo.pop()
+        todo += list(obj.children)
+        if obj.type == "MESH" and not obj.name.startswith("Shadow"):
+            yield obj
+
+
+def _hull(points, slack=1.5):
+    """Convex outline as whole pixels, without corners that stand out by less than `slack`."""
+    points = [Vector(p) for p in points]
+    ring = [points[i] for i in convex_hull_2d(points)]
+    index = 0
+    while len(ring) > 4 and index < len(ring):
+        before, here, after = ring[index - 1], ring[index], ring[(index + 1) % len(ring)]
+        along = after - before
+        if abs(along.cross(here - before)) / max(along.length, 1e-6) < slack:
+            ring.pop(index)
+            index = max(index - 1, 0)
+        else:
+            index += 1
+    return [[round(p.x), round(p.y)] for p in ring]
+
+
+def _pose(clip, frame):
+    """Puts the avatar and the chair where one moment of a clip has them."""
+    action = bpy.data.actions[clip]
+    for obj in bpy.data.objects:
+        owner = "Avatar" if obj.type == "ARMATURE" else obj.name
+        slot = next((s for s in action.slots if s.name_display == owner), None)
+        if slot and obj.animation_data:
+            obj.animation_data.action = action
+            obj.animation_data.action_slot = slot
+    bpy.context.scene.frame_set(int(action.frame_range[1]) if frame < 0 else frame)
+
+
+def _head(obj):
+    """The part of the avatar that the head bone carries: face, hair and glasses."""
+    group = obj.vertex_groups.get("Head")
+    if not group:
+        return []
+    carried = [any(g.group == group.index and g.weight > 0.5 for g in v.groups) for v in obj.data.vertices]
+    points = list(_pixels(obj))
+    return [p for p, keep in zip(points, carried) if keep] if len(points) == len(carried) else []
+
+
+def _rug_bands():
+    """The patterned border of the rug, one strip per side. Its quiet middle can carry text."""
+    left, right, back, front = (C.RUG[k] for k in ("left", "right", "back", "front"))
+    band = 0.418
+    strips = {
+        "rugLeft": ((left, back), (left - band, back), (left, front), (left - band, front)),
+        "rugBack": ((left, back), (right, back), (left, back - band), (right, back - band)),
+        "rugRight": ((right, back), (right + band, back), (right, front), (right + band, front)),
+    }
+    return {name: _hull([camera.project((x, 0, z))[:2] for x, z in corners]) for name, corners in strips.items()}
+
+
 def layout(path):
     """Where each prop sits in the reference frame, in pixels, with the camera beside it.
-    The site places its links and its camera from this one file."""
+    The site places its links, its labels and its camera from this one file."""
     def bounds(names):
-        xs, ys = [], []
-        todo = [bpy.data.objects[n] for n in names]
-        while todo:
-            obj = todo.pop()
-            todo += list(obj.children)
-            if obj.type == "MESH" and not obj.name.startswith("Shadow"):
-                for corner in obj.bound_box:
-                    p = obj.matrix_world @ Vector(corner)
-                    x, y, _ = camera.project((p.x, p.z, -p.y))
-                    xs.append(x)
-                    ys.append(y)
+        points = [p for obj in _meshes(names) for p in _pixels(obj, corners=True)]
+        xs, ys = zip(*points)
         return [round(v) for v in (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys))]
+
+    def outline(names):
+        return _hull([p for obj in _meshes(names) for p in _pixels(obj)])
+
+    body = [o for o in bpy.data.objects if o.type == "MESH" and any(m.type == "ARMATURE" for m in o.modifiers)]
+
+    def people(suffix):
+        return {
+            f"chair{suffix}": outline(["Chair"]),
+            f"avatar{suffix}": _hull([p for obj in body for p in _pixels(obj)]),
+            f"head{suffix}": _hull([p for obj in body for p in _head(obj)]),
+        }
 
     parts = {
         "screenLeft": ["MonitorLeft"], "screenRight": ["MonitorRight"], "books": ["Shelf", "Books", "ShelfPlant"], "pinboard": ["Pinboard"],
         "phone": ["Phone"], "controller": ["Controller"], "lamp": ["Lamp"], "desk": ["Desk"], "chair": ["Chair"],
     }
+    things = {
+        **{name: objects for name, objects in parts.items() if name not in ("desk", "chair")},
+        "mug": ["Mug"], "pencils": ["PencilHolder"], "plant": ["Plant"], "print": ["FramedPrint"], "deskTop": ["DeskTop"], "rug": ["Rug"],
+    }
+    legs = sorted(o.name for o in bpy.data.objects["Desk"].children if o.name.startswith("DeskLeg"))
+    things.update({f"deskLeg{i}": [name] for i, name in enumerate(legs, 1)})
+    _pose("SeatedTyping", 0)
+    boxes = {name: bounds(objects) for name, objects in parts.items()}
+    outlines = {name: outline(objects) for name, objects in things.items()}
+    outlines.update(_rug_bands())
+    outlines.update(people(""))
+    # Up and over by the visitor, with the chair left where it rolled to.
+    _pose("WalkForward", -1)
+    outlines.update(people("Away"))
+    _pose("SeatedTyping", 0)
+
     data = {
         "frame": list(C.CAMERA["frame"]),
         "camera": {"fov": C.CAMERA["vfov_deg"], "position": list(C.CAMERA["position"]), "target": [round(v, 4) for v in camera.target()]},
         "fallback": {"spread": list(C.FALLBACK_SPREAD)},
-        "parts": {name: bounds(objects) for name, objects in parts.items()},
+        "parts": boxes,
+        "outlines": outlines,
     }
+    text = json.dumps(data, indent=2)
+    # Points and boxes on one line each.
+    text = re.sub(r"\[[\s\d.,-]+\]", lambda m: "[" + ", ".join(m.group()[1:-1].split(",")).replace("\n", "").replace("  ", "").strip() + "]", text)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n")
+    path.write_text(text + "\n")
     return data
 
 

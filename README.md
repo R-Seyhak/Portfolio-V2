@@ -84,9 +84,11 @@ The desk, the props and the avatar's motion come from scripts in `tools/blender/
 blender --background --python tools/blender/build_studio.py
 ```
 
+If only the outlines that the labels steer around need an update, `tools/blender/build_layout.py` rewrites them from the saved scene in a few seconds.
+
 Add `-- --motion` to render the motion films too, or `-- --compare-cameras` to only render the cameras in `CAMERA_VARIANTS` side by side.
 
-Sizes, colours and the camera are in `tools/blender/studio/config.py`. Timing, lighting, links and the greeting (eye contact, joint limits, expressions) are in `src/components/studio/studio.config.ts`. Each build checks its own output and writes the results to `assets/studio/build-report.json`.
+Sizes, colours and the camera are in `tools/blender/studio/config.py`. Timing, lighting and the greeting (eye contact, joint limits, the wave, expressions) are in `src/components/studio/studio.config.ts`. The labels on the props, with their text, links, anchors and offsets, are in `src/components/studio/annotations.config.ts`. Each build checks its own output and writes the results to `assets/studio/build-report.json`.
 
 ## Say hello
 

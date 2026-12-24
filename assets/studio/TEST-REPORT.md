@@ -1,12 +1,41 @@
 # Studio test report
 
-24 December 2026, after the greeting update. Tested on the production build (`next build`), served locally with gzip, in headless Google Chrome on an Apple M5 Mac.
+25 December 2026, after the labels and the new wave. Tested on the production build (`next build`), served locally with gzip, in headless Google Chrome on an Apple M5 Mac.
+
+## Labels
+
+Pointing at an object, or reaching it with Tab, shows a dot on the object, a thin line and a few words beside it. `annotations/` has a picture of each label at 1440×900, a sheet for each window size, and sheets for the night light, the dark theme and keyboard focus.
+
+**The blue outline.** Pressing the avatar gave its button keyboard focus. The next key, even Shift alone, then made the browser draw its focus ring around the button's whole area. Presses no longer leave focus behind. With the keyboard, a small ring on the object and an underline show where you are.
+
+| Check | Result |
+| --- | --- |
+| Label stays put while the pointer crosses each object, left to right | 107 of 107 crossings, with the camera still and with it leaning, at 1920×1080, 1440×900, 1366×768, 1280×638 and 390×844, and with the avatar standing at 1440×900 |
+| Dot stays on its point | 0.007 px off at most, compared with a separate projection of the same point in the same drawn frame |
+| Clear of text, furniture, screens and window edges | 77 of 77 labels. Usually 12 px or more to objects, 8 px at the tightest |
+| Lines | None crosses a screen, the pinboard, the face or any text |
+| Contrast of the words | 4.5:1 or better by day in all three themes. At night 3.5:1 at worst, at the grey edge of the dark |
+| Timing | Appears about 150 ms after the pointer arrives (100 ms wait, then the next frames), complete 0.63 s later, gone in 185 ms. The parts are set to 100 ms for the dot, 300 for the line, 220 for the words and 170 for the arrow |
+| Frame rate while labels come and go, 1440×900 | 59.7 fps, slowest frame 33 ms |
+| Choosing a place | 1 to 17 ms per label on desktop sizes, once per hover |
+
+48 behaviour checks passed. They cover the outline, keyboard order and names, quick moves between objects, touch, reduced motion, no WebGL, resizing, scrolling, a hidden tab, and focus during the greeting.
+
+What to expect:
+
+- On touch screens a tap goes straight to the action, with no label.
+- At 390 px wide there is little free space, so labels use shorter words, and most have no line.
+- The mug and the plant do nothing when pressed, so they have no label. `LABEL_DECORATION` in `annotations.config.ts` turns theirs on. The mug's has no line, because the phone is in the way.
+- At the desk, the avatar's label sits by its arm, because there are screens on both sides of its head. Standing, it sits beside the head.
+- The controller's label sits below it, because the lamp and a screen fill the space above.
 
 ## Greeting
 
+`greeting/wave-before-after.webp` shows the wave before this update (top) and now (bottom). The palm was 9–17° off the camera, with the fingers curled and the hand 2 cm above the head joint. Now it is about 3° off, the fingers are open and the hand is 6 cm above the joint. The stage sheets, `before-after.webp` and the video in `greeting/` were recorded before that change.
+
 `greeting/before-after.webp` shows the same moment of the wave before and after. `greeting/` also has nine stages at each of five window sizes, and a video at 1440×900.
 
-Before the update the body already faced the camera, to within 0.4°. The rest did not:
+Before the greeting update the body already faced the camera, to within 0.4°. The rest did not:
 
 - The camera is about 28° above the avatar's head, but the head was only tipped up 9.7°.
 - The head and eyes kept following the pointer during the wave.
@@ -20,7 +49,7 @@ Angles are measured from the camera in every drawn frame, from the start of eye 
 | Eyes, pointer in the top left corner | 53° off, 59° at worst | under 0.1° |
 | Eyes, no pointer | 21° off, 26° at worst | under 0.1° |
 | Head | 44° at worst | 9° at worst |
-| Open palm while the hand is up | about 50° off | 11° off, 33° at worst while it arrives |
+| Open palm while the hand is up | about 50° off | 3° off, 11° at worst |
 | Hand starts to move | 0.2 s after the last step | 0.5 s after eye contact begins |
 | Movement of the planted feet | 1.5 mm | 1.6 mm |
 
@@ -37,7 +66,7 @@ Angles are measured from the camera in every drawn frame, from the start of eye 
 | After the wave | 0.5–0.8 s | 0.60 s |
 | Pointer tracking comes back | 0.6–1.0 s | 90% after 0.88 s |
 
-All 119 greeting checks passed: 24 at 1920×1080, 1440×900, 1366×768 and 1280×638, and 23 at 390×844, which has no pointer. The pointer was in the top left corner. On a second greeting, with the happy reaction in place of the wave, the eyes stay on the camera too.
+All 129 greeting checks passed: 26 at 1920×1080, 1440×900, 1366×768 and 1280×638, and 25 at 390×844, which has no pointer. The pointer was in the top left corner. On a second greeting, with the happy reaction in place of the wave, the eyes stay on the camera too.
 
 If the eyes can't reach the camera, the avatar waits 0.8 s, holds the closest gaze for the same 0.3 s, then waves. The stage gets `data-gaze="missed"`, and a development build logs a warning. This was tested with tighter joint limits and with a missing eye bone.
 
@@ -90,7 +119,7 @@ The room has 26,790 triangles in 111 draw calls. The live scene adds up to four 
 | Hidden tab in mid-walk | Waits, then finishes |
 | Left alone | Back at the desk after 30 s, asleep 45 s later, wakes on a tap, never waves twice |
 | Clicks while standing | Head scratch with "Processing your existence...", then thumbs-up |
-| Keyboard | Every control can be reached, shows its hint and works |
+| Keyboard | Every control can be reached, shows its label and works |
 | Links on the props | All six land in the right place, including PhumiYerng and FrostGuard |
 | Reduced motion | Stays seated and looks round once; no steam, plant movement or desk glances |
 | No WebGL, or a missing model | Still picture, with working links |

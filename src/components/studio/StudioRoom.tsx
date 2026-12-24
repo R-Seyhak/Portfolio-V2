@@ -253,6 +253,7 @@ const BACKDROP_VERTEX = /* glsl */ `
     gl_Position = vec4(position.xy, 1.0, 1.0);
   }
 `;
+// backdropAt() in studio.config.ts repeats these sums for the labels.
 const BACKDROP_FRAGMENT = /* glsl */ `
   uniform float uAlpha;
   uniform vec2 uCenter;
@@ -283,8 +284,9 @@ export function NightBackdrop({ night, stacked }: { night: NightRef; stacked: bo
     [],
   );
   useLayoutEffect(() => {
-    uniforms.uCenter.value.set(stacked ? 0.5 : 0.72, stacked ? 0.5 : 0.5);
-    uniforms.uRadius.value.set(stacked ? 0.78 : 0.46, stacked ? 0.62 : 0.78);
+    const { center, radius } = stacked ? LIGHTS.night.stacked : LIGHTS.night.beside;
+    uniforms.uCenter.value.set(center[0], center[1]);
+    uniforms.uRadius.value.set(radius[0], radius[1]);
     const { clearPx, fadePx } = LIGHTS.night.header;
     uniforms.uTop.value.set(stacked ? 0 : clearPx / height, fadePx / height);
   }, [stacked, height, uniforms]);

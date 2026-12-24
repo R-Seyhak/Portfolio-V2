@@ -12,17 +12,18 @@ import { usePrefersReducedMotion } from '../avatar/usePrefersReducedMotion';
 import { cancelModelDownloads, isSiteRevealed, loaderDone, useSiteRevealed } from '../loader/loaderClient';
 import { openProjects } from '../projectLinks';
 import { onSceneFailure, requestSceneCanvas, showSceneCanvas, supportsWebGL } from '../three/sceneStore';
-import { AVATAR_AREA, CAPTIONS, FRAME, LAMP_HINT, PARTS, PROP_LINKS, STUDIO_FALLBACK, TIMING } from './studio.config';
+import { ANNOTATIONS, LABEL_DECORATION, OUTLINES } from './annotations.config';
+import type { AnnotationId, OutlineName } from './annotations.config';
+import { StudioAnnotation } from './StudioAnnotation';
+import type { AnnotationHandle } from './StudioAnnotation';
+import type { AnchorProbe } from './StudioAnchors';
+import { AVATAR_AREA, CAPTIONS, FRAME, PARTS, STUDIO_FALLBACK, TIMING } from './studio.config';
 import type { FrameRect, GreetingStage } from './studio.config';
 import { useStudioBehavior } from './useStudioBehavior';
 
 const StudioScene = dynamic(() => import('./StudioScene'), { ssr: false });
 
 type StageState = 'static' | 'loading' | 'live';
-interface Hint {
-  text: string;
-  at: FrameRect;
-}
 
 class StudioErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -51,6 +52,35 @@ const over = ([x, y, width, height]: FrameRect): CSSProperties => ({
   height: percent(height, FRAME.height),
 });
 
+/**
+ * Places an element over an object, in the shape of the object. The corners of a slanted
+ * screen's box are wall, and pointing at the wall shouldn't light the screen.
+ */
+function shapedLike(name: OutlineName, grow = 5): CSSProperties {
+  const outline = OUTLINES[name];
+  const middle = [0, 1].map((axis) => outline.reduce((sum, point) => sum + point[axis], 0) / outline.length);
+  const points = outline.map(([x, y]) => {
+    const [dx, dy] = [x - middle[0], y - middle[1]];
+    const k = 1 + grow / Math.hypot(dx, dy);
+    return [middle[0] + dx * k, middle[1] + dy * k];
+  });
+  const [xs, ys] = [points.map((point) => point[0]), points.map((point) => point[1])];
+  const [left, top] = [Math.min(...xs), Math.min(...ys)];
+  const [width, height] = [Math.max(...xs) - left, Math.max(...ys) - top];
+  const cut = points.map(([x, y]) => `${percent(x - left, width)} ${percent(y - top, height)}`).join(', ');
+  return { ...over([left, top, width, height]), '--st-cut': `polygon(${cut})` } as CSSProperties;
+}
+
+/** Props that lead somewhere, in the order that Tab visits them. */
+const LINKS = (['screenLeft', 'screenRight', 'books', 'pinboard', 'phone', 'controller'] as const).map((id) => ({
+  id,
+  style: shapedLike(id),
+  ...ANNOTATIONS[id],
+}));
+const LAMP = shapedLike('lamp');
+const CHAIR = { seated: shapedLike('chair'), away: shapedLike('chairAway') };
+const DECORATION = LABEL_DECORATION ? (['mug', 'plant'] as const).map((id) => ({ id, style: shapedLike(id) })) : [];
+
 /** The loading screen only waits for the 3D when the visitor lands on the Hero. */
 function landsOnHero(stage: HTMLElement | null) {
   if (!stage || (window.location.hash && window.location.hash !== '#home')) return false;
@@ -70,10 +100,11 @@ export function StudioStage({ trackRef }: { trackRef: RefObject<HTMLElement> }) 
   const lookTarget = useRef<LookTarget>({ x: 0, y: 0, active: false });
   const pointer = useRef<LookTarget>({ x: 0, y: 0, active: false });
   const greetingStage = useRef<GreetingStage>('working');
+  const noteRef = useRef<AnnotationHandle>(null);
+  const probeRef = useRef<AnchorProbe | null>(null);
 
   const [state, setState] = useState<StageState>('static');
   const [isNight, setNight] = useState(false);
-  const [hint, setHint] = useState<Hint | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const pageVisible = usePageVisible();
   const nearView = useInView(stageRef, { rootMargin: '400px' });
@@ -249,27 +280,49 @@ export function StudioStage({ trackRef }: { trackRef: RefObject<HTMLElement> }) 
     avatarRef.current?.setHover(false);
   };
 
-  // ---- hints ----------------------------------------------------------------
-  /** Shows a hint for a mouse or the keyboard. A tap goes straight to the action. */
-  const hinted = (text: string, at: FrameRect) => ({
+  // ---- labels ---------------------------------------------------------------
+  /** Labels an object under the mouse or the keyboard. A tap goes straight to the action. */
+  const noted = (id: AnnotationId) => ({
     onPointerEnter: (event: React.PointerEvent) => {
-      if (event.pointerType === 'mouse') setHint({ text, at });
+      if (event.pointerType === 'mouse') noteRef.current?.point('pointer', id);
     },
-    onPointerLeave: () => setHint(null),
+    onPointerLeave: () => noteRef.current?.point('pointer', null),
     onFocus: (event: React.FocusEvent<HTMLElement>) => {
-      if (event.currentTarget.matches(':focus-visible')) setHint({ text, at });
+      if (event.currentTarget.matches(':focus-visible')) noteRef.current?.point('focus', id);
     },
-    onBlur: () => setHint(null),
+    onBlur: () => noteRef.current?.point('focus', null),
   });
+
+  /**
+   * A press never leaves focus behind. It used to, and then the next key, even Shift
+   * alone, made the browser draw a focus ring around whatever was pressed last.
+   */
+  const keepFocusOff = (event: React.MouseEvent) => {
+    event.preventDefault();
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && stageRef.current?.contains(focused)) focused.blur();
+  };
 
   const live = state === 'live';
   const pressable = live && phase !== 'returning';
   const avatarLabel =
     phase === 'asleep' ? 'Wake up the 3D avatar' : standing ? 'Poke the 3D avatar' : 'Say hello to the 3D avatar';
-  const lampHint = isNight ? LAMP_HINT.night : LAMP_HINT.day;
+  const seated = !standing && phase !== 'rising' && phase !== 'returning';
+  const body = seated ? 'seated' : phase === 'standing' ? 'away' : 'moving';
+  const busy =
+    !live || hailing || dragging || phase === 'waking' || body === 'moving' || (phase === 'standing' && mode !== 'idle');
+  const avatarNote = noted('avatar');
+
+  // From here on, labels show where the keyboard is. A link can have its focus already.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    setReady(true);
+    const focused = stageRef.current?.querySelector<HTMLElement>('a.st-spot:focus-visible');
+    if (focused) noteRef.current?.point('focus', focused.dataset.part as AnnotationId);
+  }, []);
 
   return (
-    <div ref={stageRef} className="st-stage" data-state={state} data-phase={phase} data-stage={stage} data-gaze={gazeMissed ? 'missed' : undefined} data-dragging={dragging || undefined}>
+    <div ref={stageRef} className="st-stage" data-state={state} data-phase={phase} data-stage={stage} data-gaze={gazeMissed ? 'missed' : undefined} data-dragging={dragging || undefined} data-ready={ready || undefined}>
       <div className="st-visual" role="img" aria-label="Rith Seyhak’s 3D avatar at a desk with two monitors, seen from behind">
         <div ref={frameRef} className="st-frame">
           {/* The parent carries the label, so this stays decorative. */}
@@ -293,6 +346,7 @@ export function StudioStage({ trackRef }: { trackRef: RefObject<HTMLElement> }) 
               pointer={pointer}
               stage={greetingStage}
               drag={drag}
+              probeRef={probeRef}
               isNight={isNight}
               reducedMotion={reducedMotion}
               onReady={markReady}
@@ -304,42 +358,54 @@ export function StudioStage({ trackRef }: { trackRef: RefObject<HTMLElement> }) 
 
       {state === 'loading' && <span className="av-loader" aria-hidden="true" />}
 
-      <div className="st-frame st-props">
+      <div className="st-frame st-props" onMouseDown={keepFocusOff}>
         {/* Pointer only: the button on the avatar does the same for the keyboard. */}
         {live && <span className="st-desk" style={over(PARTS.desk)} onClick={activate} aria-hidden="true" />}
+        {live && body !== 'moving' && (
+          <span className="st-desk st-chair" style={CHAIR[body]} onClick={activate} aria-hidden="true" {...noted('chair')} />
+        )}
+        {DECORATION.map(({ id, style }) => (
+          <span key={id} className="st-desk st-chair" data-part={id} style={style} aria-hidden="true" {...noted(id)} />
+        ))}
 
         {live && (
           <button
             type="button"
             className="st-spot st-avatar"
             style={over(standing ? AVATAR_AREA.standing : AVATAR_AREA.seated)}
-            aria-label={avatarLabel}
+            aria-label={`${ANNOTATIONS.avatar.name} ${avatarLabel}`}
             aria-disabled={!pressable || undefined}
             onClick={activate}
             {...(phase === 'standing' ? dragHandlers : {})}
             onPointerEnter={(event) => {
               if (event.pointerType === 'mouse') hoverOn(true);
+              avatarNote.onPointerEnter(event);
             }}
             onPointerLeave={(event) => {
               if (event.pointerType === 'mouse') hoverOff();
+              avatarNote.onPointerLeave();
             }}
             onFocus={(event) => {
               if (event.currentTarget.matches(':focus-visible')) hoverOn(false);
+              avatarNote.onFocus(event);
             }}
-            onBlur={hoverOff}
+            onBlur={() => {
+              hoverOff();
+              avatarNote.onBlur();
+            }}
           />
         )}
 
-        {PROP_LINKS.map(({ part, href, label, hint: text, project }) => (
+        {LINKS.map(({ id, style, href, name, project }) => (
           <a
-            key={part}
+            key={id}
             className="st-spot"
-            data-part={part}
-            style={over(PARTS[part])}
+            data-part={id}
+            style={style}
             href={href}
-            aria-label={label}
+            aria-label={name}
             onClick={href === '#projects' ? (event) => openProjects(event, project) : undefined}
-            {...hinted(text, PARTS[part])}
+            {...noted(id)}
           />
         ))}
         {live && (
@@ -347,27 +413,29 @@ export function StudioStage({ trackRef }: { trackRef: RefObject<HTMLElement> }) 
             type="button"
             className="st-spot"
             data-part="lamp"
-            style={over(PARTS.lamp)}
-            aria-label="Desk lamp: late-night lighting"
+            style={LAMP}
+            aria-label={ANNOTATIONS.lamp.name}
             aria-pressed={isNight}
             onClick={() => {
               setNight((on) => !on);
-              setHint(null);
               notice();
             }}
-            {...hinted(lampHint, PARTS.lamp)}
+            {...noted('lamp')}
           />
         )}
-        {hint && (
-          <span
-            className="st-hint"
-            style={{ left: percent(hint.at[0] + hint.at[2] / 2, FRAME.width), top: percent(hint.at[1], FRAME.height) }}
-            aria-hidden="true"
-          >
-            {hint.text}
-          </span>
-        )}
       </div>
+      <StudioAnnotation
+        ref={noteRef}
+        stageRef={stageRef}
+        frameRef={frameRef}
+        probeRef={probeRef}
+        live={live}
+        active={active && revealed}
+        body={body}
+        busy={busy}
+        night={isNight}
+        reducedMotion={reducedMotion}
+      />
 
       {live && hailing && <p className="st-hail" aria-hidden="true">{CAPTIONS.greeting}</p>}
       {live && thinking && <p className="st-bubble" aria-hidden="true">{CAPTIONS.thinking}</p>}

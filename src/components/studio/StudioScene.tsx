@@ -10,6 +10,8 @@ import { DRAG } from '../avatar/avatar.config';
 import type { DragTargetRef, LookTargetRef, RithAvatarHandle } from '../avatar/avatar.types';
 import { fromLoadingScreen } from '../loader/loaderDownload';
 import { SceneView } from '../three/SceneView';
+import { StudioAnchors } from './StudioAnchors';
+import type { AnchorProbeRef } from './StudioAnchors';
 import { NightBackdrop, StudioLighting, StudioRoom } from './StudioRoom';
 import type { NightRef } from './StudioRoom';
 import { createStudioDirector } from './studioDirector';
@@ -29,6 +31,8 @@ export interface StudioSceneProps {
   /** Where the hello has got to. Written by the behaviour, read every frame. */
   stage: MutableRefObject<GreetingStage>;
   drag: DragTargetRef;
+  /** Tells the labels where their objects are. */
+  probeRef: AnchorProbeRef;
   isNight: boolean;
   reducedMotion: boolean;
   onReady: () => void;
@@ -273,11 +277,12 @@ function Studio({
   );
 }
 
-// Memoized so a change of behaviour or a hint never re-renders the 3D scene.
+// Memoized so a change of behaviour or a label never re-renders the 3D scene.
 export default memo(function StudioScene({
   frameRef,
   active,
   pointer,
+  probeRef,
   isNight,
   onError,
   ...studio
@@ -298,6 +303,7 @@ export default memo(function StudioScene({
       <StudioCamera viewRef={viewRef} frameRef={frameRef} pointer={pointer} still={studio.reducedMotion} />
       <NightBackdrop night={night} stacked={!wide} />
       <Studio {...studio} active={active} night={night} shadows={wide} />
+      <StudioAnchors probeRef={probeRef} />
     </SceneView>
   );
 });

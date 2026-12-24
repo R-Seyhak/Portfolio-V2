@@ -2,9 +2,10 @@ import type { GazeSettings, Mood, ReactionName, Stance } from '../avatar/avatar.
 import layout from './studio.layout.json';
 
 /**
- * Every setting for the Hero's studio. The camera and the prop positions come from
- * studio.layout.json, which tools/blender/build_studio.py writes, so the models, the
- * live camera and the links over the props always agree.
+ * Every setting for the Hero's studio, except the labels on the props, which are in
+ * annotations.config.ts. The camera and the prop positions come from studio.layout.json,
+ * which tools/blender/build_studio.py writes, so the models, the live camera and the
+ * links over the props always agree.
  */
 export const STUDIO_MODEL_URL = '/studio/rith-studio.glb';
 export const STUDIO_MOTION_URL = '/studio/rith-studio-animations.glb';
@@ -87,8 +88,13 @@ export const GAZE = {
   giveUp: { head: [22, 45], eyes: [55, 85] },
   /** Measured on the model. The irises also point 3.8° outwards, which stays: without it the eyes look crossed. */
   irisUp: 3.9,
-  /** The palm faces the camera by leaning the forearm back a little and bending the wrist. */
-  palm: { roll: 20, lean: 14, leanShare: 0.4, wrist: 24, speed: 14 },
+  /**
+   * The palm faces the camera by leaning the forearm back a little and bending the wrist.
+   * The fingers straighten too: they are modelled with a curl, and from this high up a
+   * curled hand looks as if it waves at someone lower down. `raise` lifts the hand, and
+   * `out` keeps it clear of the hair.
+   */
+  palm: { roll: 24, lean: 24, leanShare: 0.45, wrist: 36, raise: 14, out: 11, open: [7, 13, 9], speed: 18 },
 } as const satisfies GazeSettings;
 
 /** When the palm turns, in seconds of the wave clip: in while the arm rises, out while it drops. */
@@ -188,6 +194,9 @@ export const LIGHTS = {
     backdrop: 0.95,
     /** The dark starts below the site header, so the header stays readable. */
     header: { clearPx: 58, fadePx: 110 },
+    /** The middle and the reach of the dark, in stage widths and heights: beside the text, and under it. */
+    beside: { center: [0.72, 0.5], radius: [0.46, 0.78] },
+    stacked: { center: [0.5, 0.5], radius: [0.78, 0.62] },
   },
   keyPosition: [0.9, 2.6, -1.6] as const,
   fillPosition: [-2.2, 1.4, -0.6] as const,
@@ -198,6 +207,20 @@ export const LIGHTS = {
   /** How quickly day turns to night. */
   speed: 3.2,
 } as const;
+
+const smooth = (from: number, to: number, value: number) => {
+  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+/** How dense the night's backdrop is at a point of the stage, from 0 to 1. The same sums as its shader. */
+export function backdropAt(x: number, y: number, height: number, stacked: boolean) {
+  const { header, ...place } = LIGHTS.night;
+  const { center, radius } = stacked ? place.stacked : place.beside;
+  const d = Math.hypot((x - center[0]) / radius[0], (y - center[1]) / radius[1]);
+  const clear = stacked ? 0 : header.clearPx / height;
+  return (1 - smooth(0.42, 1, d)) * smooth(clear, clear + header.fadePx / height, y);
+}
 
 /** Real-time shadows are for screens wider than this. Narrower ones keep the baked ones. */
 export const SHADOWS = {
@@ -210,19 +233,6 @@ export const SHADOWS = {
   /** Painted under the shoes on every screen. Sizes in metres. */
   feet: { color: '#150e09', sole: { size: [0.21, 0.38], opacity: 0.85 }, pool: { size: [0.66, 0.6], opacity: 0.4 } },
 } as const;
-
-export type PartName = 'screenLeft' | 'screenRight' | 'books' | 'pinboard' | 'phone' | 'controller';
-
-/** Props that lead somewhere. Each one is an ordinary link placed over the model. */
-export const PROP_LINKS: { part: PartName; href: string; label: string; hint: string; project?: string }[] = [
-  { part: 'screenLeft', href: '#projects', label: 'See my projects', hint: 'things I’ve shipped' },
-  { part: 'screenRight', href: '#skills', label: 'See the technologies I use', hint: 'what I build with' },
-  { part: 'books', href: '#education', label: 'Read about my education', hint: 'what I’m studying' },
-  { part: 'pinboard', href: '#about', label: 'Read more about me', hint: 'a little about me' },
-  { part: 'phone', href: '#projects', label: 'See PhumiYerng, a mobile app', hint: 'PhumiYerng, my mobile app', project: 'phumiyerng' },
-  { part: 'controller', href: '#projects', label: 'See FrostGuard, a tower-defense game', hint: 'FrostGuard, my game', project: 'frostguard' },
-];
-export const LAMP_HINT = { day: 'work late', night: 'back to daylight' } as const;
 
 /** How bright the code screen stays while the avatar sleeps, from 0 to 1. */
 export const SLEEPING_SCREEN = 0.22;

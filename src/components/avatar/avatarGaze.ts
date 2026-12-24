@@ -49,7 +49,10 @@ export function createGaze(scene: THREE.Object3D, settings: GazeSettings): Gaze 
   const bone = (name: string) => scene.getObjectByName(name);
   const [torso, neck, head] = ['UpperChest', 'Neck', 'Head'].map(bone);
   const eyes = ['LeftEye', 'RightEye'].map(bone);
-  const [foreArm, hand] = ['RightLowerArm', 'RightHand'].map(bone);
+  const [upperArm, foreArm, hand] = ['RightUpperArm', 'RightLowerArm', 'RightHand'].map(bone);
+  const fingers = ['Index', 'Middle', 'Ring', 'Little'].map((finger) =>
+    ['Proximal', 'Intermediate', 'Distal'].map((joint) => bone(`Right${finger}${joint}`)),
+  );
   if (!torso || !neck || !head || !eyes[0] || !eyes[1]) return null;
 
   const bind = bindRotations(scene);
@@ -64,7 +67,7 @@ export function createGaze(scene: THREE.Object3D, settings: GazeSettings): Gaze 
     return { eye: eye!, rest, forward: sight.clone().applyQuaternion(eyeBind.clone().invert()) };
   });
 
-  const now = { torso: 0, neckYaw: 0, neckPitch: 0, headYaw: 0, headPitch: 0, twist: 0, lean: 0, bend: 0 };
+  const now = { torso: 0, neckYaw: 0, neckPitch: 0, headYaw: 0, headPitch: 0, twist: 0, lean: 0, bend: 0, open: 0 };
   const limit = (value: number, degrees: number) => clamp(value, -degToRad(degrees), degToRad(degrees));
 
   /** 1 near the front, 0 far off to one side, so nothing flips round to the other shoulder. */
@@ -158,10 +161,16 @@ export function createGaze(scene: THREE.Object3D, settings: GazeSettings): Gaze 
 
   const aimPalm: Gaze['aimPalm'] = (lens, weight, delta) => {
     if (!foreArm || !hand) return;
-    if (weight < 1e-3 && Math.abs(now.twist) + Math.abs(now.lean) + Math.abs(now.bend) < 1e-4) return;
-    const ease = (key: 'twist' | 'lean' | 'bend', target: number) => {
+    if (weight < 1e-3 && Math.abs(now.twist) + Math.abs(now.lean) + Math.abs(now.bend) + now.open < 1e-4) return;
+    const ease = (key: 'twist' | 'lean' | 'bend' | 'open', target: number) => {
       now[key] = damp(now[key], target * weight, palm.speed, delta);
     };
+
+    // Around the line of sight, so on screen the elbow comes up and the hand moves off the face.
+    ease('open', 1);
+    towards(hand, lens);
+    if (upperArm) turnAround(upperArm, to, -degToRad(palm.raise) * now.open);
+    turnAround(foreArm, to, degToRad(palm.raise + palm.out) * now.open);
 
     // The palm is the hand bone's -Z, and the fingers run along +Y.
     towards(hand, lens);
@@ -187,6 +196,14 @@ export function createGaze(scene: THREE.Object3D, settings: GazeSettings): Gaze 
     ease('bend', limit(tip - lean, palm.wrist));
     turnAround(foreArm, axis, now.lean);
     turnAround(hand, axis, now.bend);
+
+    // Last, the fingers open out of their curl.
+    axis.set(1, 0, 0).applyQuaternion(hand.getWorldQuaternion(world));
+    for (const joints of fingers) {
+      joints.forEach((joint, i) => {
+        if (joint) turnAround(joint, axis, degToRad(palm.open[i]) * now.open);
+      });
+    }
   };
 
   return { aimHead, aimEyes, aimPalm, error };

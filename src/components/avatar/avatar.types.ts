@@ -95,7 +95,19 @@ export interface GazeSettings {
   giveUp: { head: readonly [number, number]; eyes: readonly [number, number] };
   /** How far above straight ahead the irises are painted. */
   irisUp: number;
-  palm: { roll: number; lean: number; leanShare: number; wrist: number; speed: number };
+  palm: {
+    /** Joint limits for bringing the palm round and up. */
+    roll: number;
+    lean: number;
+    leanShare: number;
+    wrist: number;
+    /** How far the elbow comes up, and how far the forearm then tips out, away from the face. */
+    raise: number;
+    out: number;
+    /** How far each finger joint straightens, from the knuckle out. */
+    open: readonly [number, number, number];
+    speed: number;
+  };
 }
 
 export interface HoldOptions {
