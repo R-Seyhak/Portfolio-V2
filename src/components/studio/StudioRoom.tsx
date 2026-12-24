@@ -6,6 +6,7 @@ import type { MutableRefObject } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { fromLoadingScreen } from '../loader/loaderDownload';
+import { softenWhites } from '../three/matte';
 import { useSharedEnvironment } from '../three/StageLighting';
 import { createCodeScreen } from './codeScreen';
 import { StudioAmbient } from './StudioAmbient';
@@ -19,17 +20,7 @@ const lerp = THREE.MathUtils.lerp;
 const material = (object: THREE.Object3D | undefined) =>
   (object as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined;
 
-/** Rolls the brightest values off towards white. Everything below the knee is left alone. */
-const softenWhites: THREE.Material['onBeforeCompile'] = (shader) => {
-  const knee = LIGHTS.whiteKnee.toFixed(3);
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <tonemapping_fragment>',
-    /* glsl */ `
-    vec3 over = max(gl_FragColor.rgb - ${knee}, 0.0) / (1.0 - ${knee});
-    gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(${knee})) + (1.0 - ${knee}) * (1.0 - exp(-over));
-    `,
-  );
-};
+const softWhites = softenWhites(LIGHTS.whiteKnee);
 
 /**
  * Prepares the model once. The room skips the site's tone mapping so its colours stay as
@@ -62,7 +53,7 @@ function prepareRoom(room: THREE.Object3D) {
     source.toneMapped = false;
     // A screen only shows its own picture. Lit as well, it would catch a bright spot from the lamp.
     if (mesh.name.startsWith('Screen')) source.color.set(0);
-    else source.onBeforeCompile = softenWhites;
+    else source.onBeforeCompile = softWhites;
     source.color.multiplyScalar(LIGHTS.roomGain);
     if (source.map) source.map.anisotropy = 8;
   });

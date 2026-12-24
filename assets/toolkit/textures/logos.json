@@ -1,0 +1,61 @@
+{
+  "frontend": {
+    "columns": 3,
+    "rows": 3,
+    "names": [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Angular",
+      "Next.js",
+      "Tailwind CSS"
+    ]
+  },
+  "mobile": {
+    "columns": 2,
+    "rows": 1,
+    "names": [
+      "Dart",
+      "Flutter"
+    ]
+  },
+  "backend": {
+    "columns": 3,
+    "rows": 3,
+    "names": [
+      "Node.js",
+      "Express",
+      "NestJS",
+      "Python",
+      "Java",
+      "C++",
+      "C"
+    ]
+  },
+  "data": {
+    "columns": 2,
+    "rows": 2,
+    "names": [
+      "MongoDB",
+      "PostgreSQL",
+      "MySQL"
+    ]
+  },
+  "tools": {
+    "columns": 3,
+    "rows": 3,
+    "names": [
+      "Unity",
+      "C#",
+      "Git",
+      "Docker",
+      "Firebase",
+      "Cloudflare",
+      "Vercel",
+      "Postman",
+      "Figma"
+    ]
+  }
+}

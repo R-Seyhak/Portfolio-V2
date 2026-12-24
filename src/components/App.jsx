@@ -6,7 +6,7 @@ import { useSectionHeaderReveal } from './motion.js';
 import { TopBar, LeftRail, CmdK } from './Chrome.jsx';
 import { Hero } from './Hero.jsx';
 import { About } from './About.jsx';
-import { Skills } from './Skills.jsx';
+import { Toolkit } from './toolkit/Toolkit';
 import { Projects } from './Projects.jsx';
 import { Experience } from './Experience.jsx';
 import { Contact } from './Contact.jsx';
@@ -26,7 +26,6 @@ export function App() {
   const [tweakState, setTweakState] = useState(TWEAK_DEFAULTS);
   const [tweaksVisible, setTweaksVisible] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [activeTech, setActiveTech] = useState(null);
 
   useMouse(tweakState.cursorGlow);
   useSectionHeaderReveal();
@@ -73,11 +72,8 @@ export function App() {
       <LeftRail />
       <Hero onOpenCmdK={() => setCmdOpen(true)} />
       <About />
-      <Skills activeTech={activeTech} />
-      <Projects
-        onTechHover={(techs) => setActiveTech(techs)}
-        onTechLeave={() => setActiveTech(null)}
-      />
+      <Toolkit />
+      <Projects />
       <Experience />
       <Contact />
       <CmdK open={cmdOpen} onClose={() => setCmdOpen(false)} setTheme={setTheme} theme={tweakState.theme} />

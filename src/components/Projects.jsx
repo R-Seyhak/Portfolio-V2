@@ -380,7 +380,7 @@ function ProjectShot({ project, onOpen }) {
   );
 }
 
-function ProjectInfo({ project, onTechHover, onTechLeave }) {
+function ProjectInfo({ project }) {
   const titleId = `project-${project.id}-title`;
   return (
     <div className="pj-info">
@@ -403,14 +403,7 @@ function ProjectInfo({ project, onTechHover, onTechLeave }) {
       )}
 
       <div className="pj-tech">
-        {project.tech.map((t) => (
-          <TechPill
-            key={t}
-            name={t}
-            onMouseEnter={() => onTechHover && onTechHover([t])}
-            onMouseLeave={() => onTechLeave && onTechLeave()}
-          />
-        ))}
+        {project.tech.map((t) => <TechPill key={t} name={t} />)}
       </div>
 
       {project.href && (
@@ -426,7 +419,7 @@ function ProjectInfo({ project, onTechHover, onTechLeave }) {
   );
 }
 
-export function Projects({ onTechHover, onTechLeave }) {
+export function Projects() {
   const { projects } = PORTFOLIO;
 
   // Newest first: the exact reverse of oldest → newest (Array#sort is stable,
@@ -472,7 +465,7 @@ export function Projects({ onTechHover, onTechLeave }) {
               Things I've<br />actually shipped.
             </h2>
             <p className="mt-3.5 max-w-[560px] text-ink-2 text-[15px] leading-relaxed">
-              A closer look at what I've built — hover a tech pill to highlight that skill above.
+              A closer look at what I've built — choose a technology to see it in my toolkit.
             </p>
           </div>
           <AvatarCompanion />
@@ -498,7 +491,7 @@ export function Projects({ onTechHover, onTechLeave }) {
                     onFocus={() => followTabFocus(i)}
                   >
                     <ProjectShot project={p} onOpen={() => setShowcase(i)} />
-                    <ProjectInfo project={p} onTechHover={onTechHover} onTechLeave={onTechLeave} />
+                    <ProjectInfo project={p} />
                   </li>
                 ))}
               </ol>

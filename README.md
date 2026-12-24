@@ -26,8 +26,8 @@ The look is minimal and editorial, closer to a well-set printed page than a typi
 
 - **Interrupt me at work.** The site opens on a 3D version of me typing at my desk. Tap me, or wait four seconds, and I get up, walk over and wave. After that I react to clicks, turn when you drag me, go back to work when left alone, and eventually nod off at the keyboard. A smaller me waits beside the Work heading.
 - **Try the things on the desk.** The left screen, the phone and the controller lead to projects, the code to my technologies, the books to my education and the pinboard to About. The lamp turns the studio to late-night light.
-- **Explore the Skills Constellation.** The technologies I work with, laid out in 3D and connected to the tools they're used alongside. Filter by category, or select a node to see related technologies and the projects that use it.
-- **Scroll through the work.** Projects take the stage one at a time on a pinned, scroll-driven scene. Open one for a full-screen view with its gallery, or hover a tech pill to light it up in the constellation.
+- **Open the toolkit.** The technologies I work with, in a numbered directory beside one 3D object at a time: a monitor for frontend, a server rack for backend, a phone, a database stack and a keyboard. Choose a technology to see what it's for and which projects use it. You can also press the keys, modules and discs themselves.
+- **Scroll through the work.** Projects take the stage one at a time on a pinned, scroll-driven scene. Open one for a full-screen view with its gallery, or choose one of its technologies to see it in the toolkit.
 - **Press Ctrl / ⌘ + K.** A command palette for jumping between sections, switching between Paper, Sepia and Dark themes, or opening my links.
 
 The layout adapts down to phone size, respects reduced-motion settings, and the 3D scenes fall back gracefully on devices that can't run them.
@@ -36,11 +36,11 @@ The layout adapts down to phone size, respects reduced-motion settings, and the 
 
 - **Framework:** Next.js 14 (App Router, static export) and React 18
 - **Styling:** Tailwind CSS and hand-written CSS
-- **3D and animation:** Three.js, React Three Fiber and Drei, with custom scroll and CSS motion. The avatar model was made with Meshy (CC BY 4.0). The studio around it, and the avatar's movement in it, were built in Blender with Python.
+- **3D and animation:** Three.js, React Three Fiber and Drei, with custom scroll and CSS motion. The avatar model was made with Meshy (CC BY 4.0). The studio around it, the avatar's movement in it and the toolkit's objects were built in Blender with Python.
 - **Libraries:** EmailJS for the contact form, PDF.js for the résumé preview, React Icons
 - **Development tools:** TypeScript, ESLint, PostCSS
 
-The Skills section on the site is a different list: it maps what I use in my own work, from React, Angular and Flutter to NestJS, PostgreSQL and Unity.
+The toolkit on the site is a different list: it covers what I use in my own work, from React, Angular and Flutter to NestJS, PostgreSQL and Unity.
 
 ## Featured projects
 
@@ -89,6 +89,20 @@ If only the outlines that the labels steer around need an update, `tools/blender
 Add `-- --motion` to render the motion films too, or `-- --compare-cameras` to only render the cameras in `CAMERA_VARIANTS` side by side.
 
 Sizes, colours and the camera are in `tools/blender/studio/config.py`. Timing, lighting and the greeting (eye contact, joint limits, the wave, expressions) are in `src/components/studio/studio.config.ts`. The labels on the props, with their text, links, anchors and offsets, are in `src/components/studio/annotations.config.ts`. Each build checks its own output and writes the results to `assets/studio/build-report.json`.
+
+### Rebuild the toolkit
+
+The five objects of the toolkit have their own build. It writes the models, the still pictures and the phone's screens to `public/toolkit/`, and the editable scene to `assets/toolkit/developer-toolkit.blend`:
+
+```bash
+blender --background --python tools/blender/build_toolkit.py
+```
+
+Add `-- --only tools` (or `frontend`, `backend`, `mobile`, `data`) to rebuild a single object, and `--quick` for a rough version.
+
+The logos on the objects are the site's own icons. After changing `src/components/toolkit/toolIcons.jsx` or the list in `src/data.js`, run `node tools/blender/toolkit/draw_logos.mjs` first, which needs Google Chrome. A new backend, data or tools entry also needs a place on its object: `MODULES` in `rack.py`, `LAYERS` in `database.py` or `PLACES` in `keyboard.py`.
+
+Framing is in `src/components/toolkit/toolkit.scene.json`, which the site and Blender both read. Timing, lighting and the callouts' places are in `toolkit.config.ts` beside it, and the words are in `toolkit.data.ts`.
 
 ## Say hello
 

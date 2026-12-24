@@ -6,6 +6,8 @@ import {
   SiAngular, SiNestjs, SiRedis, SiSocketdotio, SiDocker,
   SiPython, SiRaspberrypi, SiFirebase,
 } from 'react-icons/si';
+import { openTool } from './toolkit/toolLinks';
+import { categoryOf } from './toolkit/toolkit.data';
 
 const TECH_ICONS = {
   'Flutter':    <SiFlutter     size={13} color="#02569B" />,
@@ -27,11 +29,20 @@ const TECH_ICONS = {
   'Firebase':     <SiFirebase     size={13} color="#FFCA28" />,
 };
 
-export function TechPill({ name, ...rest }) {
+/** A project's technology. Those that are in the toolkit open their place in it. */
+export function TechPill({ name, onOpen = openTool }) {
+  if (!categoryOf(name)) {
+    return (
+      <span className="pj-pill">
+        {TECH_ICONS[name]}
+        {name}
+      </span>
+    );
+  }
   return (
-    <span className="pj-pill" {...rest}>
+    <button type="button" className="pj-pill" aria-label={`${name}, show in my toolkit`} onClick={() => onOpen(name)}>
       {TECH_ICONS[name]}
       {name}
-    </span>
+    </button>
   );
 }

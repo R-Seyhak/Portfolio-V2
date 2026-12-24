@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './primitives.jsx';
 import { TechPill } from './TechPill.jsx';
+import { openTool } from './toolkit/toolLinks';
 
 const pad = (n) => String(n).padStart(2, '0');
 const CLOSE_MS = 240;
@@ -74,6 +75,8 @@ export default function ProjectShowcase({ projects, startIndex, reduced, onClose
     });
   }, [projects, n]);
 
+  // A technology's tag closes the showcase first, then opens the toolkit there.
+  const leavingFor = useRef(null);
   const requestClose = useCallback(() => {
     if (closing.current) return;
     closing.current = true;
@@ -81,6 +84,9 @@ export default function ProjectShowcase({ projects, startIndex, reduced, onClose
     const finish = () => {
       if (dlg.open) dlg.close();
       onClose(indexRef.current);
+      // Once the page behind can scroll again.
+      const tool = leavingFor.current;
+      if (tool) requestAnimationFrame(() => openTool(tool));
     };
     if (reduced) { finish(); return; }
     dlg.setAttribute('data-closing', '');
@@ -274,7 +280,9 @@ export default function ProjectShowcase({ projects, startIndex, reduced, onClose
             <div className="sc-section">
               <h3 className="sc-label">Technologies</h3>
               <div className="sc-tech">
-                {project.tech.map((t) => <TechPill key={t} name={t} />)}
+                {project.tech.map((t) => (
+                  <TechPill key={t} name={t} onOpen={(name) => { leavingFor.current = name; requestClose(); }} />
+                ))}
               </div>
             </div>
 

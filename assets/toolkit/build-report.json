@@ -1,0 +1,101 @@
+{
+  "frontend": {
+    "file": "public/toolkit/monitor.glb",
+    "bytes": 139540,
+    "triangles": 2058,
+    "draw_calls": 6,
+    "materials": 5,
+    "images": 3,
+    "clip": {
+      "moves": [
+        "MonitorTurn"
+      ]
+    },
+    "tools": []
+  },
+  "backend": {
+    "file": "public/toolkit/server-rack.glb",
+    "bytes": 124792,
+    "triangles": 10276,
+    "draw_calls": 77,
+    "materials": 8,
+    "images": 3,
+    "clip": {
+      "moves": [
+        "RackModule_1",
+        "RackModule_2",
+        "RackModule_3",
+        "RackModule_4",
+        "RackModule_5",
+        "RackTurn"
+      ]
+    },
+    "tools": [
+      "C",
+      "C++",
+      "Express",
+      "Java",
+      "NestJS",
+      "Node.js",
+      "Python"
+    ]
+  },
+  "mobile": {
+    "file": "public/toolkit/smartphone.glb",
+    "bytes": 86960,
+    "triangles": 1900,
+    "draw_calls": 5,
+    "materials": 5,
+    "images": 4,
+    "clip": {
+      "moves": [
+        "PhoneTurn"
+      ]
+    },
+    "tools": []
+  },
+  "data": {
+    "file": "public/toolkit/database-stack.glb",
+    "bytes": 80884,
+    "triangles": 9566,
+    "draw_calls": 10,
+    "materials": 5,
+    "images": 2,
+    "clip": {
+      "moves": [
+        "DataLayer_1",
+        "DataLayer_2",
+        "DataTurn"
+      ]
+    },
+    "tools": [
+      "MongoDB",
+      "MySQL",
+      "PostgreSQL"
+    ]
+  },
+  "tools": {
+    "file": "public/toolkit/mechanical-keyboard.glb",
+    "bytes": 98368,
+    "triangles": 4950,
+    "draw_calls": 58,
+    "materials": 7,
+    "images": 3,
+    "clip": {
+      "moves": [
+        "KeysLift"
+      ]
+    },
+    "tools": [
+      "C#",
+      "Cloudflare",
+      "Docker",
+      "Figma",
+      "Firebase",
+      "Git",
+      "Postman",
+      "Unity",
+      "Vercel"
+    ]
+  }
+}
