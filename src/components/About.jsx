@@ -1,178 +1,186 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO } from '../data.js';
-import { useTilt } from './motion.js';
+import { useSiteRevealed } from './loader/loaderClient';
 
 const pad = (n) => String(n).padStart(2, '0');
 
+/** "again.", letter by letter: how far each one is knocked out of place, in ems and degrees. */
+const LOOSE = [
+  ['a', -0.02, 0.07, -5], ['g', 0.01, -0.09, 4], ['a', 0.03, 0.05, 6],
+  ['i', -0.02, -0.12, -9], ['n', 0.02, 0.08, 4], ['.', 0.09, -0.05, 0],
+];
+
+/** Written beside the photograph. Each visit of the pointer turns to the next one. */
+const ASIDES = ['Professional on paper.', 'Usually debugging something.', 'Rarely this well-dressed.'];
+
 /**
- * One-shot reveals for every [data-reveal] block in the section (a single
- * IntersectionObserver), plus a gentle scroll parallax on the portrait whose
- * listener only runs while the portrait is on screen.
+ * Plays the section's entrance once. Side by side, one trigger runs the whole
+ * sequence and CSS spaces it out. Stacked, each block waits for its own turn on
+ * screen. Hidden states only apply under [data-anim], which is set here, so the
+ * section is complete without JavaScript or with reduced motion.
+ *
+ * Returns the section's ref.
  */
-function useAboutMotion() {
+function useEntrance() {
   const rootRef = useRef(null);
-  const figRef = useRef(null);
+  const siteRevealed = useSiteRevealed();
 
   useEffect(() => {
     const root = rootRef.current;
-    const fig = figRef.current;
-    if (!root) return;
-
-    const targets = root.querySelectorAll('[data-reveal]');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      targets.forEach((el) => el.setAttribute('data-in', ''));
-      return;
-    }
-
-    const reveal = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        reveal.unobserve(e.target);
-        // A block with a photo waits until it can paint, so the wipe never
-        // uncovers an empty card (a photo that fails to load reveals anyway).
-        const img = e.target.querySelector('img');
-        const ready = img ? img.decode().catch(() => {}) : Promise.resolve();
-        ready.then(() => e.target.setAttribute('data-in', ''));
-      });
-    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-    targets.forEach((el) => reveal.observe(el));
-
-    // Parallax: -1 (portrait below centre) … 1 (above centre).
-    let raf = 0;
-    let listening = false;
-    const update = () => {
-      raf = 0;
-      const r = fig.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = (vh / 2 - (r.top + r.height / 2)) / (vh / 2 + r.height / 2);
-      fig.style.setProperty('--ab-par', Math.max(-1, Math.min(1, p)).toFixed(3));
-    };
-    const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
-    const watch = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting === listening) return;
-      listening = e.isIntersecting;
-      window[listening ? 'addEventListener' : 'removeEventListener']('scroll', schedule, { passive: true });
-      if (listening) schedule();
-    });
-    if (fig) watch.observe(fig);
-
-    return () => {
-      reveal.disconnect();
-      watch.disconnect();
-      window.removeEventListener('scroll', schedule);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.setAttribute('data-anim', '');
+    return () => root.removeAttribute('data-anim');
   }, []);
 
-  return { rootRef, figRef };
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !siteRevealed) return;
+    const blocks = [...root.querySelectorAll('[data-reveal]')];
+    const sideBySide = window.matchMedia('(min-width: 900px)').matches;
+
+    const show = (block) => {
+      // The photograph waits until it can paint, so the wipe never uncovers an
+      // empty print. One that fails to load is revealed anyway.
+      const img = block.querySelector('img');
+      const ready = img ? img.decode().catch(() => {}) : Promise.resolve();
+      ready.then(() => {
+        block.setAttribute('data-in', '');
+      });
+    };
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries.filter((e) => e.isIntersecting);
+      if (!seen.length) return;
+      if (sideBySide) {
+        blocks.forEach(show);
+        io.disconnect();
+        return;
+      }
+      seen.forEach((e) => {
+        show(e.target);
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+
+    (sideBySide ? blocks.filter((b) => b.matches('.ab-title, .ab-figure')) : blocks).forEach((b) => io.observe(b));
+    return () => io.disconnect();
+  }, [siteRevealed]);
+
+  return rootRef;
 }
 
 export function About() {
-  const { person } = PORTFOLIO;
-  const { rootRef, figRef } = useAboutMotion();
-  const tiltRef = useTilt({ max: 3 });
+  const { person, projects, skills } = PORTFOLIO;
+  const rootRef = useEntrance();
+  const [aside, setAside] = useState(0);
+  const nextAside = (e) => {
+    if (e.pointerType === 'mouse') setAside((i) => i + 1);
+  };
+  const jolt = (e) => {
+    e.currentTarget.setAttribute('data-jolt', '');
+  };
+  const settle = (e) => {
+    if (e.animationName === 'ab-redraw') e.currentTarget.removeAttribute('data-jolt');
+  };
 
-  const facts = [
-    { k: 'Based in', v: person.location },
-    {
-      k: 'Studying',
-      v: <>Computer Science <span className="ab-dim">— Cambodia Academy of Digital Technology, ’26</span></>,
-    },
-    { k: 'Focus', v: 'Full-stack · Mobile' },
-    {
-      k: 'So far',
-      v: <>{PORTFOLIO.projects.length}+ projects <span className="ab-dim">— across {PORTFOLIO.skills.length} technologies</span></>,
-    },
-    { k: 'Status', v: <span className="ab-status"><i aria-hidden="true" />Open to work</span> },
+  const stats = [
+    { value: `${pad(projects.length)}+`, label: 'Ideas that escaped localhost' },
+    { value: pad(skills.length), label: 'Technologies explored' },
+    { value: <InfinitySign />, label: 'Just one more feature' },
   ];
 
   return (
-    <section id="about" className="ab" ref={rootRef}>
-      <div className="section-container">
-        <div className="ab-head" data-reveal>
-          <span>/ 02 · about</span>
-          <span className="ab-rule" aria-hidden="true" />
-          <span>Profile</span>
-        </div>
+    <section id="about" className="ab scene-band" ref={rootRef}>
+      <div className="section-container ab-container">
+        <div className="ab-grid">
+          <p className="ab-label" data-reveal>
+            <span>02 / Behind the pixels</span>
+            <span className="ab-rule" aria-hidden="true" />
+          </p>
 
-        <h2 className="ab-title" data-reveal>
-          <span className="ab-line"><span style={{ '--k': 0 }}>A student, builder,</span></span>
-          <span className="ab-line ab-line--indent">
-            <span style={{ '--k': 1 }}>&amp; <em>curious generalist.</em></span>
-          </span>
-        </h2>
+          <h2 className="ab-title" data-reveal>
+            <span className="ab-line"><span style={{ '--k': 0 }}>Making things work.</span></span>{' '}
+            <span className="ab-line"><em style={{ '--k': 1 }}>Making them look cool.</em></span>{' '}
+            <span className="ab-line ab-break" onPointerEnter={jolt} onAnimationEnd={settle}>
+              <span style={{ '--k': 2 }}>
+                Breaking them{' '}
+                <span className="ab-again">
+                  <span className="sr-only">again.</span>
+                  <span aria-hidden="true">
+                    {LOOSE.map(([letter, x, y, r], i) => (
+                      <span key={i} className="ab-letter" style={{ '--i': i, '--x': `${x}em`, '--y': `${y}em`, '--r': `${r}deg` }}>
+                        {letter}
+                      </span>
+                    ))}
+                  </span>
+                  <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                    <path pathLength="1" d="M3 10.5C48 5.2 128 2.6 197 6.4" />
+                  </svg>
+                </span>
+              </span>
+            </span>
+          </h2>
 
-        <div className="ab-body">
-          <div className="ab-left">
-            <figure className="ab-figure" ref={figRef} data-reveal>
-              <div className="ab-depth" ref={tiltRef}>
-                <span className="ab-frame" aria-hidden="true"><i /></span>
-                <div className="ab-card" data-tilt>
-                  <div className="ab-portrait">
-                    <div className="ab-portrait-par">
-                      <img
-                        src="/photos/about.webp"
-                        alt="Portrait of Rith Seyhak"
-                        width={850}
-                        height={1106}
-                        decoding="async"
-                      />
-                    </div>
-                  </div>
+          <figure className="ab-figure" data-reveal>
+            <div className="ab-prints" onPointerEnter={nextAside}>
+              <span className="ab-under" aria-hidden="true" />
+              <div className="ab-print">
+                <div className="ab-photo">
+                  <img
+                    src="/photos/about.webp"
+                    alt="Portrait of Rith Seyhak in a navy suit and blue tie"
+                    width={850}
+                    height={1106}
+                    decoding="async"
+                  />
                 </div>
+                <i className="ab-corner" aria-hidden="true" />
               </div>
-              <figcaption className="ab-caption">
-                <span className="ab-caption-fig">Fig. 01</span>
-                <span className="ab-caption-rule" aria-hidden="true" />
-                <b>Rith Seyhak</b>
-                <span className="ab-caption-meta">Software Engineering · CADT ’26</span>
-              </figcaption>
-              <span className="ab-coords" aria-hidden="true">Phnom Penh · 11.56° N 104.92° E</span>
-            </figure>
-
-            <div className="ab-interests" data-reveal>
-              <p className="ab-kicker">Interests <span>({pad(person.interests.length)})</span></p>
-              <ul className="ab-kw" role="list">
-                {person.interests.map((t, i) => (
-                  <li key={t} style={{ '--k': i }}>
-                    <span className="ab-kw-n">{pad(i + 1)}</span>
-                    <span className="ab-kw-t">{t}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="ab-copy">
-            <p className="ab-stand" data-reveal>
-              I’m an aspiring software engineer based in Phnom Penh.{' '}
-              <span className="ab-stand-2">I like making things that feel as good to use as they are useful.</span>
-            </p>
-
-            <div className="ab-text" data-reveal>
-              <p>
-                <b>I’m Rith Seyhak</b>, a full-stack developer leaning toward design. Most of my work lives
-                at the intersection of <span className="ab-tech">Flutter</span>, <span className="ab-tech">React</span>,
-                and <span className="ab-tech">Node</span> — but I’ll pick up whatever the problem calls for, from{' '}
-                <span className="ab-tech">Unity C#</span> for a tower-defense game to <span className="ab-tech">PostgreSQL</span> for
-                a pay-as-you-go POS.
+              <p className="ab-aside" aria-hidden="true">
+                <span key={aside} data-turned={aside > 0 || undefined}>{ASIDES[aside % ASIDES.length]}</span>
+                <svg viewBox="0 0 64 60">
+                  <path pathLength="1" d="M4 7C28 5 47 18 51 50" />
+                  <path pathLength="1" d="M41 42.5 51.4 51.5 58 39.5" />
+                </svg>
               </p>
-              <p>{person.bio_long}</p>
             </div>
+            <figcaption className="ab-caption">
+              <span>Fig. 01</span> — A rare photograph taken away from a keyboard.
+            </figcaption>
+          </figure>
 
-            <dl className="ab-index" data-reveal>
-              {facts.map((f, i) => (
-                <div key={f.k} className="ab-row" style={{ '--k': i }}>
-                  <dt>{f.k}</dt>
-                  <dd>{f.v}</dd>
-                </div>
-              ))}
-            </dl>
+          <div className="ab-intro" data-reveal>
+            <p>
+              Software engineer, Computer Science student, and a <span className="whitespace-nowrap">full-time</span> victim
+              of the phrase “just one more feature.”
+            </p>
+            <ul className="ab-meta" role="list">
+              <li>Computer Science</li>
+              <li><abbr title="Cambodia Academy of Digital Technology">CADT</abbr></li>
+              <li>{person.location}</li>
+            </ul>
           </div>
+
+          <dl className="ab-stats" data-reveal>
+            {stats.map((s, i) => (
+              <div key={s.label} style={{ '--k': i }}>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
+  );
+}
+
+/** Drawn, because the site's serif is served without this character. */
+function InfinitySign() {
+  return (
+    <svg className="ab-infinity" viewBox="0 0 92 44" role="img" aria-label="Infinite">
+      <path transform="scale(1 .32)" d="M46 68.75C39 34.38 31 10.94 21 10.94 11 10.94 3.5 35.94 3.5 68.75S11 126.56 21 126.56C31 126.56 39 103.12 46 68.75S61 10.94 71 10.94 88.5 35.94 88.5 68.75 81 126.56 71 126.56 53 103.12 46 68.75Z" />
+    </svg>
   );
 }

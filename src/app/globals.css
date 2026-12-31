@@ -9,7 +9,8 @@
   /* Type: Fredoka SemiBold for headings and names. Nunito for reading (400) and
      interface text (600). DM Mono for accents: technology tags, key caps, section
      numbers, counters, dates and the marquee. No italics: emphasis is colour or
-     weight. */
+     weight. About is the exception: its headline, numerals and asides are set in
+     Fraunces (--ab-serif). */
   --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
   --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -99,7 +100,7 @@
   h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.05; }
   /* Reading text: re-break the last lines so a paragraph doesn't end on
      one short word. Headings keep their own line breaks. */
-  .ab-text p, .pj-summary, .pj-did, .sc-text, .tk-about { text-wrap: pretty; }
+  .ab-intro p, .pj-summary, .pj-did, .sc-text, .tk-about { text-wrap: pretty; }
 }
 
 /* =========================================================
@@ -2141,283 +2142,271 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 }
 
 /* =========================================================
-   ABOUT — editorial profile
+   ABOUT — a tilted print beside a three-line headline
+   The print sits on the paper's layer (z-index -2), under the shared 3D canvas, so
+   the small avatar can come out from behind it and sit in front. For that, no ancestor of .ab-print may make
+   a stacking context: no transform, opacity, filter or clip-path on them.
    ========================================================= */
 .ab {
   --ab-ease: cubic-bezier(.2,.8,.2,1);
+  --ab-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --ab-tilt: -3.2deg;
   position: relative;
   padding: var(--section-y) 0;
-  background: var(--c-bg);
 }
-.ab-head {
-  display: flex; align-items: center; gap: 16px;
-  font: italic 400 15px/1 var(--font-display);
-  color: var(--c-ink-3);
-}
-.ab-rule {
-  flex: 1;
-  height: 1px;
-  background: var(--c-line);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 1.3s var(--ab-ease) .1s;
-}
-.ab-head[data-in] .ab-rule { transform: none; }
+.ab-container { max-width: 1360px; }
 
+/* One column in reading order. From 900px the figure takes the left side. */
+.ab-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+.ab-label {
+  display: flex; align-items: center; gap: 18px;
+  margin: 0;
+  font: 500 12.5px/1.4 var(--font-mono);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--c-ink-2);
+}
+.ab-rule { flex: 1; height: 1px; background: var(--c-line-2); transform-origin: left; }
+
+/* The longest line is 9.06em wide. It fills a phone, and stays modest beside the photograph */
 .ab-title {
-  margin-top: 36px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(42px, 6.2vw, 88px);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  container-type: inline-size;
+  margin: 26px 0 0;
+  font-family: var(--ab-serif);
+  font-weight: 600;
   color: var(--c-ink);
 }
-.ab-line { display: block; overflow: hidden; padding: 0 .12em .12em 0; margin-bottom: -.12em; }
-.ab-line > span {
+.ab-line {
   display: block;
-  transform: translateY(110%);
-  transition: transform 1.1s var(--ab-ease) calc(var(--k) * 110ms);
-}
-.ab-title[data-in] .ab-line > span { transform: none; }
-.ab-title em { font-style: italic; color: var(--c-accent); }
-@media (min-width: 768px) { .ab-line--indent { padding-left: 1.1em; } }
-
-/* Body: stacked on small screens, asymmetric 5 / 6 columns from tablet up */
-.ab-body { margin-top: 44px; display: flex; flex-direction: column; gap: 44px; }
-.ab-left { display: contents; }
-.ab-figure { order: 1; }
-.ab-copy { order: 2; }
-.ab-interests { order: 3; }
-@media (min-width: 768px) {
-  .ab-body {
-    margin-top: 72px;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 32px;
-    align-items: start;
-  }
-  .ab-left { display: block; grid-column: 1 / span 5; padding-top: 56px; }
-  .ab-copy { grid-column: 7 / span 6; }
-  .ab-interests { margin-top: 64px; }
-}
-
-/* Portrait: its white studio backdrop multiplies into the paper, so the
-   photo sits in the page rather than in a box. */
-.ab-figure { --ab-off: 16px; position: relative; margin: 0; max-width: 520px; }
-@media (max-width: 520px) { .ab-figure { --ab-off: 10px; } }
-.ab-depth {
-  position: relative;
-  clip-path: inset(calc(100% + 90px) -90px -90px -90px);
-  transition: clip-path 1.4s cubic-bezier(.7,0,.2,1);
-}
-.ab-figure[data-in] .ab-depth { clip-path: inset(-90px); }
-/* Offset paper layer behind the portrait, with one quiet accent corner */
-.ab-frame {
-  position: absolute;
-  inset: var(--ab-off) calc(var(--ab-off) * -1) calc(var(--ab-off) * -1) var(--ab-off);
-  background: var(--c-bg-2);
-  border: 1px solid var(--c-line);
-  transition: translate .6s var(--ab-ease);
-}
-.ab-frame i {
-  position: absolute; right: -1px; bottom: -1px;
-  width: 42px; height: 42px;
-  border-right: 1.5px solid var(--c-accent);
-  border-bottom: 1.5px solid var(--c-accent);
-}
-/* The card carries the paper colour so the portrait's multiply blends with it
-   and the frame's edge never shows through the photo. */
-.ab-card {
-  --tilt-x: 0deg; --tilt-y: 0deg;
-  position: relative;
-  isolation: isolate;
-  background: var(--c-bg);
-  box-shadow: 0 18px 36px -28px oklch(25% 0.02 85 / .4);
-  transition: translate .6s var(--ab-ease), box-shadow .6s var(--ab-ease), transform .7s var(--ab-ease);
-}
-.ab-card[data-tilting] {
-  transform: perspective(1000px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition-duration: .35s, .35s, .16s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .ab-depth:hover .ab-card {
-    translate: 0 -6px;
-    box-shadow: 0 34px 56px -34px oklch(25% 0.02 85 / .5), 0 10px 20px -16px oklch(25% 0.02 85 / .25);
-  }
-  .ab-depth:hover .ab-frame { translate: 3px 3px; }
-}
-.ab-portrait {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  mix-blend-mode: multiply;
-}
-[data-theme="dark"] .ab-portrait { mix-blend-mode: normal; border-radius: 3px; }
-.ab-portrait-par {
-  position: absolute; inset: 0;
-  transform: translate3d(0, calc(var(--ab-par, 0) * 22px), 0);
-}
-.ab-portrait img {
-  display: block;
-  width: 100%; height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
-  transform: scale(1.16);
-  transition: transform 1.8s var(--ab-ease);
-}
-.ab-figure[data-in] .ab-portrait img { transform: scale(1.06); }
-.ab-figure:hover .ab-portrait img { transform: scale(1.085); transition-duration: 1.2s; }
-
-.ab-caption {
-  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 4px;
-  margin-top: calc(18px + var(--ab-off));
-  font: italic 400 13.5px/1.5 var(--font-display);
-  color: var(--c-ink-3);
-}
-.ab-caption b {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  color: var(--c-ink);
-}
-.ab-caption-rule {
-  flex-shrink: 0;
-  width: 28px; height: 1px;
-  background: var(--c-line-2);
-  transition: background-color .4s ease;
-}
-.ab-figure:hover .ab-caption-rule { background: var(--c-accent); }
-.ab-caption-fig { white-space: nowrap; }
-/* second line, in the name's column so it lines up under it */
-.ab-caption-meta { grid-column: 3; }
-.ab-coords { display: none; }
-@media (min-width: 1024px) {
-  .ab-coords {
-    display: block;
-    position: absolute; top: 0; left: calc(100% + var(--ab-off) + 12px);
-    writing-mode: vertical-rl;
-    font: italic 400 12.5px/1 var(--font-display);
-    letter-spacing: 0.02em;
-    color: var(--c-ink-3);
-  }
-}
-
-/* Copy */
-.ab-stand {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(21px, 1.9vw, 27px);
-  line-height: 1.36;
-  letter-spacing: -0.015em;
-  color: var(--c-ink);
-}
-.ab-stand-2 { color: var(--c-ink-2); }
-.ab-text { margin-top: 28px; max-width: 60ch; font-size: 16px; line-height: 1.75; color: var(--c-ink-2); }
-.ab-text p + p { margin-top: 16px; }
-.ab-text b { color: var(--c-ink); font-weight: 600; }
-.ab-tech {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.06em;
-  letter-spacing: -0.005em;
-  color: var(--c-ink);
+  font-size: min(10.8cqi, 54px);
+  line-height: 1.13;
+  letter-spacing: -.025em;
   white-space: nowrap;
 }
-
-/* Index: facts as a ruled list, not boxes */
-.ab-index { margin: 40px 0 0; border-top: 1px solid var(--c-line); }
-.ab-row {
-  position: relative;
-  display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px;
-  align-items: baseline;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--c-line);
+.ab-line > * { display: inline-block; }
+.ab-line em { font-style: italic; font-weight: 500; color: var(--c-accent-ink); }
+.ab-again { position: relative; display: inline-block; }
+.ab-again svg {
+  position: absolute; left: 1%; bottom: -.15em;
+  width: 98%; height: .15em;
+  overflow: visible;
 }
-.ab-row::after {
-  content: "";
-  position: absolute; left: 0; right: 0; bottom: -1px;
-  height: 1px;
-  background: var(--c-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform .5s var(--ab-ease);
-}
-.ab-row:hover::after { transform: none; }
-.ab-row dt {
-  font: italic 400 14px/1.4 var(--font-display);
-  color: var(--c-ink-3);
-}
-.ab-row dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--c-ink); }
-.ab-dim { color: var(--c-ink-3); }
-.ab-status { display: inline-flex; align-items: center; gap: 8px; color: oklch(56% 0.15 150); }
-.ab-status i {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 3px oklch(66% 0.17 150 / 0.16);
+.ab-again path {
+  fill: none; stroke: var(--c-accent-ink); stroke-width: 2.5; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
-/* Interests: editorial keywords */
-.ab-kicker {
-  display: flex; gap: 8px;
-  font: italic 400 15px/1 var(--font-display);
-  color: var(--c-ink-3);
+/* The photograph */
+.ab-figure { --ab-w: min(80%, 340px); margin: 74px 0 0; }
+.ab-prints { position: relative; width: var(--ab-w); margin-left: 5%; }
+.ab-print, .ab-under { transform-origin: 100% 100%; rotate: var(--ab-tilt); }
+/* The bottom right corner is the pivot, so it stays put whatever the tilt: the avatar sits by it. */
+.ab-print {
+  position: relative; z-index: -2;
+  padding: 2.6% 2.6% 4.2%;
+  background: #fdfcf9;
+  box-shadow: 0 0 0 1px oklch(30% .02 85 / .05), 0 2px 5px oklch(30% .02 85 / .07), 0 22px 34px -26px oklch(30% .02 85 / .42);
 }
-.ab-kw { list-style: none; margin: 18px 0 0; padding: 0; }
-.ab-kw li {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 5px 0;
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2.1vw, 30px);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+/* The white studio backdrop multiplies into a warm grey, like a printed portrait */
+.ab-photo { overflow: hidden; aspect-ratio: 4 / 5; background: linear-gradient(168deg, #ebe8e2, #ddd8cf); }
+.ab-photo img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 20%;
+  mix-blend-mode: multiply;
+}
+.ab-under {
+  position: absolute; inset: 3.5% 4.5% .5% -4.5%; z-index: -2;
+  rotate: 1.4deg;
+  background: linear-gradient(200deg, oklch(91% .018 78), oklch(87.5% .026 76));
+}
+[data-theme="dark"] .ab-under { background: linear-gradient(200deg, oklch(46% .012 78), oklch(38% .014 76)); }
+[data-theme="dark"] .ab-print { background: #efece5; }
+.ab-corner {
+  position: absolute; left: -1px; top: -1px;
+  width: 15%; aspect-ratio: 1;
+  border: solid var(--c-accent-ink); border-width: 2px 0 0 2px;
+}
+.ab-aside {
+  position: absolute; left: -3%; bottom: calc(100% + 10px);
+  display: flex; align-items: flex-end;
+  margin: 0;
+  color: var(--c-ink-2);
+  font: italic 500 17px/1.2 var(--ab-serif);
+  letter-spacing: -.005em;
+  white-space: nowrap;
+  rotate: -4deg;
+  pointer-events: none;
+}
+.ab-aside svg {
+  flex: none;
+  width: 40px; height: 38px; margin: 0 0 -26px 7px;
+  overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.ab-caption {
+  width: var(--ab-w); max-width: 31ch;
+  margin: 42px 0 0 5%;
+  font: 500 12.5px/1.6 var(--font-mono);
+  letter-spacing: -.02em;
+  color: var(--c-ink-2);
+}
+.ab-caption span { white-space: nowrap; }
+
+.ab-intro { margin-top: 44px; }
+.ab-intro p { margin: 0; max-width: 34em; font-size: 16.5px; line-height: 1.55; color: var(--c-ink); }
+/* Each dot sits before its item, and the first column of them is cut off, so a wrapped line never starts with one */
+.ab-meta {
+  --ab-dot: 1.5em;
+  display: flex; flex-wrap: wrap;
+  margin: 18px 0 0 calc(var(--ab-dot) * -1); padding: 0;
+  clip-path: inset(0 0 0 var(--ab-dot));
+  list-style: none;
+  font-size: 13.5px; line-height: 1.7; color: var(--c-ink-2);
+}
+.ab-meta li { position: relative; padding-left: var(--ab-dot); white-space: nowrap; }
+.ab-meta li::before { content: "·"; position: absolute; left: 0; width: var(--ab-dot); text-align: center; color: var(--c-ink-3); }
+.ab-meta abbr { text-decoration: none; }
+
+/* Numbers set as type: no boxes, one hairline above */
+.ab-stats {
+  display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between;
+  gap: 20px;
+  margin: 40px 0 0; padding-top: 26px;
+  border-top: 1px solid var(--c-line-2);
+}
+.ab-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.ab-stats dt { max-width: 15ch; margin-top: 8px; font-size: 13px; line-height: 1.4; color: var(--c-ink-2); }
+.ab-stats dd {
+  display: flex; align-items: center;
+  height: 1em; margin: 0;
+  font: italic 500 clamp(36px, 10vw, 44px)/1 var(--ab-serif);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.02em;
   color: var(--c-ink);
-  cursor: default;
 }
-.ab-kw-n {
-  flex-shrink: 0;
-  min-width: 18px;
-  margin-top: .3em;
-  font: italic 500 13px/1 var(--font-display);
-  color: var(--c-accent);
-}
-.ab-kw-t {
-  padding-bottom: 3px;
-  background: linear-gradient(var(--c-accent), var(--c-accent)) 0 100% / 0 1px no-repeat;
-  transition: background-size .55s var(--ab-ease), color .3s ease;
-}
-.ab-kw li:hover .ab-kw-t { background-size: 100% 1px; color: var(--c-accent); }
+.ab-infinity { height: .56em; overflow: visible; }
+/* Stroked in a flattened space, so the line is thick at the sides and thin across, like the numerals */
+.ab-infinity path { fill: none; stroke: currentColor; stroke-width: 7.5; }
 
-/* Reveals */
-.ab-stand, .ab-text, .ab-interests, .ab-caption, .ab-coords {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity .9s ease, transform 1s var(--ab-ease);
+/* Small tablets: the headline takes the full width, and the rest sits beside the photograph */
+@media (min-width: 640px) and (max-width: 899.98px) {
+  .ab-grid { grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); column-gap: 56px; }
+  .ab-label, .ab-title { grid-column: 1 / -1; }
+  .ab-figure { --ab-w: 95%; grid-row: 3 / span 2; margin-top: 88px; }
+  .ab-intro { margin-top: 84px; }
+  .ab-stats { align-self: start; grid-template-columns: 1fr; gap: 20px; }
+  .ab-stats > div { display: grid; grid-template-columns: 124px 1fr; align-items: center; }
+  .ab-stats dt { order: 2; max-width: none; margin: 0; }
 }
-.ab-coords { transform: none; }
-.ab-text { transition-delay: .08s; }
-.ab-figure .ab-caption, .ab-figure .ab-coords { transition-delay: .7s; }
-[data-in].ab-stand, [data-in].ab-text, [data-in].ab-interests,
-.ab-figure[data-in] .ab-caption, .ab-figure[data-in] .ab-coords { opacity: 1; transform: none; }
-.ab-row, .ab-kw li {
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity .7s ease calc(var(--k) * 70ms + 100ms), transform .8s var(--ab-ease) calc(var(--k) * 70ms + 100ms);
+
+@media (min-width: 900px) {
+  .ab-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(76px, 9.6vw, 156px);
+    /* The outer rows share the spare height, so the copy is centred on the photograph */
+    grid-template-rows: 1fr auto auto auto auto 1fr;
+  }
+  .ab-grid > * { grid-column: 2; }
+  .ab-label { grid-row: 2; }
+  .ab-title { grid-row: 3; margin-top: clamp(20px, 3.4vh, 34px); }
+  .ab-intro { grid-row: 4; margin-top: clamp(22px, 3.4vh, 34px); }
+  .ab-stats { grid-row: 5; margin-top: clamp(26px, 4.4vh, 46px); padding-top: clamp(22px, 3.4vh, 34px); }
+  .ab-figure {
+    /* Wide enough to lead the left side, and never taller than a laptop screen can show */
+    --ab-w: min(93%, 440px, 60svh);
+    grid-column: 1; grid-row: 1 / -1;
+    align-self: center;
+    margin: 0;
+    padding-top: 52px;
+  }
+  .ab-prints { margin: 0 0 0 auto; }
+  .ab-caption { margin: 40px 0 0 calc(100% - var(--ab-w) - 1%); }
+  .ab-aside { font-size: 18px; }
+  .ab-line { font-size: min(8.8cqi, 58px); }
+  .ab-intro p { font-size: clamp(15.5px, .35vw + 11.5px, 17.5px); }
+  .ab-stats { gap: clamp(20px, 3vw, 48px); }
+  .ab-stats dd { font-size: clamp(38px, 3.4vw, 50px); }
 }
-.ab-index[data-in] .ab-row, .ab-interests[data-in] .ab-kw li { opacity: 1; transform: none; }
+@media (min-width: 1600px) {
+  .ab-container { max-width: 1500px; }
+  .ab-figure { --ab-w: min(93%, 490px, 60svh); }
+}
+/* Short laptops: less air around the section, so all of it fits under the header */
+@media (min-width: 900px) and (max-height: 760px) {
+  .ab { padding: 84px 0 64px; }
+  .ab-figure { --ab-w: min(93%, 440px, 55svh); padding-top: 40px; }
+  .ab-caption { margin-top: 30px; }
+  .ab-line { font-size: min(8.8cqi, 8.4svh); }
+  .ab-stats dd { font-size: 40px; }
+}
+
+/* The entrance. Everything hidden here sits behind [data-anim], which JS sets.
+   Side by side the blocks start together and --ab-at spaces them out. */
+.ab[data-anim] :is(.ab-label > :first-child, .ab-intro, .ab-stats > div, .ab-caption, .ab-aside > span) {
+  opacity: 0; translate: 0 12px;
+  transition: opacity .6s ease var(--ab-at, 0ms), translate .8s var(--ab-ease) var(--ab-at, 0ms);
+}
+.ab[data-anim] .ab-label > :first-child { translate: none; }
+.ab[data-anim] .ab-rule { scale: 0 1; transition: scale 1.1s var(--ab-ease); }
+/* Each line rises out of its own clipped row, which leaves room for descenders and the underline */
+.ab[data-anim] .ab-line { clip-path: inset(-.1em -.2em -.24em); }
+.ab[data-anim] .ab-line > * { translate: 0 135%; transition: translate .95s var(--ab-ease) calc(var(--ab-at, 0ms) + var(--k) * 110ms); }
+.ab[data-anim] .ab-again path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .55s cubic-bezier(.5,.1,.3,1) calc(var(--ab-at, 0ms) + 850ms); }
+/* The back sheet settles first, then the photograph is uncovered from its foot */
+.ab[data-anim] .ab-under { opacity: 0; rotate: -1deg; transition: opacity .45s ease, rotate 1.1s var(--ab-ease); }
+.ab[data-anim] .ab-print { clip-path: inset(100% -50px -50px); transition: clip-path 1s cubic-bezier(.65,0,.2,1); }
+.ab[data-anim] .ab-corner { clip-path: inset(0 100% 100% 0); transition: clip-path .5s var(--ab-ease) .85s; }
+.ab[data-anim] .ab-aside > span { --ab-at: 900ms; }
+.ab[data-anim] .ab-aside path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .4s ease 1.1s, opacity .01s 1.1s; }
+.ab[data-anim] .ab-aside path + path { transition-delay: 1.45s; transition-duration: .2s, .01s; }
+.ab[data-anim] .ab-caption { --ab-at: 800ms; }
+.ab[data-anim] .ab-stats {
+  border-color: transparent;
+  background: linear-gradient(var(--c-line-2), var(--c-line-2)) 0 0 / 0 1px no-repeat border-box;
+  transition: background-size 1s var(--ab-ease) var(--ab-from, 0ms);
+}
+.ab[data-anim] .ab-stats > div { --ab-at: calc(var(--ab-from, 0ms) + 120ms + var(--k) * 90ms); }
+@media (min-width: 900px) {
+  .ab[data-anim] .ab-title { --ab-at: 220ms; }
+  .ab[data-anim] .ab-intro { --ab-at: 700ms; }
+  .ab[data-anim] .ab-stats { --ab-from: 850ms; }
+}
+
+.ab[data-anim] [data-in]:is(.ab-label, .ab-stats) > *,
+.ab[data-anim] [data-in]:is(.ab-intro),
+.ab[data-anim] [data-in] :is(.ab-caption, .ab-aside > span) { opacity: 1; translate: none; }
+.ab[data-anim] [data-in] .ab-rule { scale: none; }
+.ab[data-anim] [data-in] .ab-line > * { translate: none; }
+.ab[data-anim] [data-in] .ab-under { opacity: 1; rotate: 1.4deg; }
+.ab[data-anim] [data-in] .ab-print { clip-path: inset(-50px); }
+.ab[data-anim] [data-in] .ab-corner { clip-path: inset(0); }
+.ab[data-anim] [data-in] :is(.ab-again, .ab-aside) path { stroke-dashoffset: 0; opacity: 1; }
+.ab[data-anim] [data-in].ab-stats { background-size: 100% 1px; }
+
+/* The third line can't resist: under the pointer, its last word comes loose for a moment */
+.ab-letter { display: inline-block; }
+.ab-break[data-jolt] .ab-letter { animation: ab-jolt .62s cubic-bezier(.3,.7,.3,1) calc(var(--i) * 16ms) both; }
+.ab-break[data-jolt] .ab-again path { animation: ab-redraw .7s cubic-bezier(.5,.1,.3,1) both; }
+@keyframes ab-jolt {
+  18% { translate: var(--x) var(--y); rotate: var(--r); }
+  46% { translate: calc(var(--x) * -.35) calc(var(--y) * -.3); rotate: calc(var(--r) * -.4); }
+  72% { translate: 0 calc(var(--y) * .12); rotate: calc(var(--r) * .12); }
+}
+@keyframes ab-redraw {
+  0%, 25% { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  100% { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+/* A new aside arrives with the pointer */
+.ab-aside > span[data-turned] { animation: ab-aside .45s var(--ab-ease) both; }
+@keyframes ab-aside { from { opacity: 0; translate: 0 5px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ab *, .ab *::after { transition: none !important; }
-  .ab-line > span, .ab-stand, .ab-text, .ab-interests, .ab-caption, .ab-coords,
-  .ab-row, .ab-kw li, .ab-rule { opacity: 1 !important; transform: none !important; }
-  .ab-depth { clip-path: none !important; }
-  .ab-card { transform: none !important; translate: none !important; }
-  .ab-portrait-par { transform: none !important; }
-  .ab-portrait img { transform: scale(1.02) !important; }
+  .ab-break[data-jolt] :is(.ab-letter, .ab-again path), .ab-aside > span[data-turned] { animation: none; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .rail-mark, .rail-icon, .rail-tip, .mnav, .mnav-list a { transition: none !important; }
@@ -2597,10 +2586,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 
 /* Without JavaScript nothing should stay hidden behind a reveal */
 @media (scripting: none) {
-  .reveal, .ab-line > span, .ab-stand, .ab-text, .ab-interests, .ab-caption, .ab-coords,
-  .ab-row, .ab-kw li { opacity: 1 !important; transform: none !important; }
-  .ab-rule { transform: none !important; }
-  .ab-depth { clip-path: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
 }
 
 /* =========================================================

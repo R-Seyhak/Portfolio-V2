@@ -11,7 +11,7 @@ export const LOADER_WEIGHTS = {
 export type LoaderTask = keyof typeof LOADER_WEIGHTS;
 
 export const FONT_STYLESHEET =
-  'https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400..700&family=DM+Mono:wght@500&display=swap';
+  'https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400..700&family=DM+Mono:wght@500&family=Fraunces:ital,opsz,wght@0,72,600;1,72,500&display=swap';
 
 export const LOADER_CONFIG = {
   weights: LOADER_WEIGHTS,
