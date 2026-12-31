@@ -22,13 +22,12 @@ const STYLES = `
 .sl-name, .sl-msg { margin: 0; opacity: 0; transition: opacity .35s ease; }
 #site-loader[data-type] .sl-name, #site-loader[data-type] .sl-msg { opacity: 1; }
 .sl-name {
-  font: 400 clamp(40px, 9vw, 54px)/1.04 "Fraunces", Georgia, "Times New Roman", serif;
-  font-variation-settings: "opsz" 144;
-  letter-spacing: -.035em;
+  font: 600 clamp(35px, 8vw, 46px)/1.1 "Fredoka", ui-rounded, system-ui, sans-serif;
+  letter-spacing: -.015em;
 }
 .sl-msg {
   margin-top: 10px;
-  font: italic 400 17px/1.4 "Fraunces", Georgia, "Times New Roman", serif;
+  font: 400 16px/1.5 "Nunito", ui-rounded, system-ui, sans-serif;
   color: var(--sl-ink-2);
 }
 .sl-track {
@@ -45,10 +44,10 @@ const STYLES = `
 .sl-meta {
   display: flex; justify-content: space-between; gap: 16px;
   margin: 12px 0 0;
-  font: 400 12.5px/1.4 "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  font: 400 12.5px/1.4 "Nunito", ui-rounded, system-ui, sans-serif;
   color: var(--sl-ink-2);
 }
-.sl-pct { font-variant-numeric: tabular-nums; }
+.sl-pct { font: 500 12px/1.45 "DM Mono", ui-monospace, Menlo, monospace; }
 #site-loader[data-indeterminate] .sl-pct { visibility: hidden; }
 #site-loader[data-indeterminate] .sl-fill {
   width: 34%; right: auto;

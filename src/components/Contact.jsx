@@ -92,9 +92,9 @@ export function Contact() {
     <section id="contact" className="py-[var(--section-y)] relative bg-bg">
       <div className="section-container">
         <div className="section-header">
-          <div className="font-display italic text-[15px] text-ink-3">/ 06 · contact</div>
+          <div className="font-mono font-medium text-[13px] tracking-[-0.02em] text-ink-3">/ 06 · contact</div>
           <div>
-            <h2 className="font-display font-medium text-ink tracking-[-0.025em] leading-none" style={{ fontSize: 'clamp(36px,5.5vw,64px)' }}>
+            <h2 className="font-display font-semibold text-ink tracking-[-0.015em] leading-[1.08]" style={{ fontSize: 'clamp(27px,min(8.4vw,2.2vw + 22px),54px)' }}>
               Let's make something<br />together.<PaperPlane flying={status === 'sent'} />
             </h2>
             <p className="mt-3.5 max-w-[560px] text-ink-2 text-[15px] leading-relaxed">
@@ -112,7 +112,7 @@ export function Contact() {
             <button
               type="button"
               aria-label={copied ? 'Email address copied' : `Copy email address ${person.email}`}
-              className="ct-copy mt-7 flex items-center gap-2.5 px-[18px] py-3.5 border border-line rounded-[12px] bg-bg-2 cursor-pointer font-display italic text-[15px] sm:text-[16px] w-full sm:w-fit max-w-full hover:border-ink-3 hover:bg-bg-3"
+              className="ct-copy mt-7 flex items-center gap-2.5 px-[18px] py-3.5 border border-line rounded-[12px] bg-bg-2 cursor-pointer font-semibold text-[15px] w-full sm:w-fit max-w-full hover:border-ink-3 hover:bg-bg-3"
               onClick={copyEmail}
             >
               <Icon.mail />
@@ -124,10 +124,10 @@ export function Contact() {
             </button>
 
             <div className="mt-[22px] flex flex-col gap-0.5 text-[14px] text-ink-2">
-              <span className="font-display italic text-[13.5px] text-ink-3 mt-3">Elsewhere</span>
+              <span className="text-[13px] text-ink-3 mt-3">Elsewhere</span>
               <a href={person.github}  target="_blank" rel="noreferrer" className="ct-social hover:text-ink">↗ github.com/R-Seyhak</a>
               <a href={person.linkedin} target="_blank" rel="noreferrer" className="ct-social hover:text-ink">↗ linkedin / seyhak-rith-wk</a>
-              <span className="font-display italic text-[13.5px] text-ink-3 mt-3">Timezone</span>
+              <span className="text-[13px] text-ink-3 mt-3">Timezone</span>
               <span>ICT (UTC+7) · replies within ~24h</span>
             </div>
           </div>
@@ -157,14 +157,14 @@ export function Contact() {
               };
               return (
                 <div key={id} className="ct-field flex flex-col gap-2 relative" data-state={invalid ? 'error' : form[id] && !errors[id] ? 'ok' : undefined}>
-                  <label htmlFor={field.id} className="font-display italic text-[13.5px] text-ink-3">
+                  <label htmlFor={field.id} className="text-[13px] text-ink-3">
                     {label} <span className="text-accent" aria-hidden="true">*</span>
                   </label>
                   {type === 'textarea'
                     ? <textarea rows={rows} {...field} />
                     : <input type={type} autoComplete={autoComplete} {...field} />
                   }
-                  <div id={`contact-${id}-hint`} className="font-display italic text-[13.5px] text-ink-3 flex justify-between">
+                  <div id={`contact-${id}-hint`} className="text-[13px] text-ink-3 flex justify-between">
                     <span>{id === 'message' ? `${form.message.length} chars` : ' '}</span>
                     {invalid
                       ? <span className="ct-msg-error">× {errors[id]}</span>
@@ -176,7 +176,7 @@ export function Contact() {
             })}
 
             <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 mt-1">
-              <span className="font-display italic text-[13.5px] text-ink-3" role="status" aria-live="polite">
+              <span className="text-[13px] text-ink-3" role="status" aria-live="polite">
                 {status === 'error' && <span className="ct-msg-error">× {errorMsg}</span>}
                 {status === 'sending' && 'Sending your message…'}
                 {status === 'sent' && <span className="ct-msg-ok">✓ Message sent · I reply within ~24h</span>}
@@ -185,7 +185,7 @@ export function Contact() {
               <button
                 type="submit"
                 className={cn(
-                  'ct-submit inline-flex items-center justify-center gap-2.5 px-[22px] py-3.5 bg-ink text-bg rounded-[10px] text-[14px] font-medium min-w-[180px] w-full sm:w-auto',
+                  'ct-submit inline-flex items-center justify-center gap-2.5 px-[22px] py-3.5 bg-ink text-bg rounded-[10px] text-[14px] font-semibold min-w-[180px] w-full sm:w-auto',
                   status === 'sent' && 'submit-btn-sent'
                 )}
                 data-status={status}
@@ -205,13 +205,13 @@ export function Contact() {
         <div className="mt-20 border-t border-line pt-10 pb-7">
           <div className="footer-grid">
             <div>
-              <div className="font-display text-[32px] font-medium tracking-[-0.02em]">Rith Seyhak.</div>
+              <div className="font-display text-[26px] font-semibold tracking-[-0.015em]">Rith Seyhak.</div>
               <p className="mt-2.5 text-ink-2 text-[14px] leading-relaxed max-w-[320px] text-pretty">
                 Aspiring software engineer based in Phnom Penh, Cambodia. Building clean, modern web &amp; mobile applications.
               </p>
             </div>
             <div>
-              <h5 className="font-display italic text-[13.5px] text-ink-3 mb-3.5">Navigate</h5>
+              <h5 className="font-display font-semibold text-[14px] text-ink mb-3.5">Navigate</h5>
               <ul className="list-none flex flex-col gap-2">
                 {['home', 'about', 'skills', 'projects', 'experience', 'contact'].map((id) => (
                   <li key={id}><a href={`#${id}`} className="text-[14px] text-ink-2 transition-colors hover:text-ink capitalize">{id === 'projects' ? 'Work' : id === 'experience' ? 'Path' : id.charAt(0).toUpperCase() + id.slice(1)}</a></li>
@@ -219,7 +219,7 @@ export function Contact() {
               </ul>
             </div>
             <div>
-              <h5 className="font-display italic text-[13.5px] text-ink-3 mb-3.5">Elsewhere</h5>
+              <h5 className="font-display font-semibold text-[14px] text-ink mb-3.5">Elsewhere</h5>
               <ul className="list-none flex flex-col gap-2">
                 <li><a href={person.github}  target="_blank" rel="noreferrer" className="text-[14px] text-ink-2 transition-colors hover:text-ink">GitHub ↗</a></li>
                 <li><a href={person.linkedin} target="_blank" rel="noreferrer" className="text-[14px] text-ink-2 transition-colors hover:text-ink">LinkedIn ↗</a></li>
@@ -227,7 +227,7 @@ export function Contact() {
               </ul>
             </div>
           </div>
-          <div className="mt-10 pt-5 border-t border-line flex justify-between flex-wrap gap-2 font-display italic text-[13.5px] text-ink-3">
+          <div className="mt-10 pt-5 border-t border-line flex justify-between flex-wrap gap-2 text-[13px] text-ink-3">
             <span>© {new Date().getFullYear()} Rith Seyhak · All rights reserved</span>
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">3D model created with Meshy – CC BY 4.0</a>
             <span>Built with care · Phnom Penh, KH</span>

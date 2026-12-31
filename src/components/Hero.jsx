@@ -11,6 +11,8 @@ const ArrowUpRight = ({ size = 12 }) => (
   </svg>
 );
 
+const MARQUEE = ['full-stack', 'mobile', 'UI design', 'problem solving'];
+
 export function Hero({ onOpenCmdK }) {
   const { person } = PORTFOLIO;
   const heroRef = useRef(null);
@@ -49,15 +51,11 @@ export function Hero({ onOpenCmdK }) {
 
       <div className="section-container">
         <div className="hero-marquee pt-5 border-t border-line">
-          <div className="hero-marquee-track inline-flex animate-marquee font-display text-[20px] sm:text-[24px] md:text-[28px] font-normal text-ink-3 tracking-[-0.02em]">
-            <span className="italic mr-10">full-stack</span>
-            <span className="italic mr-10">mobile</span>
-            <span className="italic mr-10">UI design</span>
-            <span className="italic mr-10">problem solving</span>
-            <span className="italic mr-10">full-stack</span>
-            <span className="italic mr-10">mobile</span>
-            <span className="italic mr-10">UI design</span>
-            <span className="italic mr-10">problem solving</span>
+          <div className="hero-marquee-track inline-flex animate-marquee font-mono text-[16px] sm:text-[18px] md:text-[20px] font-medium text-ink-3 tracking-[-0.02em]">
+            {/* The loop moves by half the track, so each half has to be wider than the page's column */}
+            {[0, 1, 2, 3].flatMap((copy) => MARQUEE.map((text) => (
+              <span key={`${copy}-${text}`} className="mr-10" aria-hidden={copy > 0 || undefined}>{text}</span>
+            )))}
           </div>
         </div>
       </div>

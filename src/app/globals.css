@@ -6,11 +6,13 @@
    DESIGN TOKENS
    ========================================================= */
 :root {
-  /* Type: Fraunces is the display and editorial voice (headings, italic
-     labels, numerals); DM Sans carries reading and interface text. Its round,
-     low-contrast forms sit close to Fraunces's soft curves. */
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Type: Fredoka SemiBold for headings and names. Nunito for reading (400) and
+     interface text (600). DM Mono for accents: technology tags, key caps, section
+     numbers, counters, dates and the marquee. No italics: emphasis is colour or
+     weight. */
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --hue-accent: 250;
   --hue-ember: 40;
   --c-accent:      oklch(62% 0.18 var(--hue-accent));
@@ -94,9 +96,9 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   a { color: inherit; text-decoration: none; }
   input, textarea { font: inherit; color: inherit; }
-  h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.05; }
-  /* DM Sans reading text: re-break the last lines so a paragraph doesn't end on
-     one short word. Fraunces display text keeps its own line breaks. */
+  h1, h2, h3 { letter-spacing: -0.01em; line-height: 1.05; }
+  /* Reading text: re-break the last lines so a paragraph doesn't end on
+     one short word. Headings keep their own line breaks. */
   .ab-text p, .pj-summary, .pj-did, .sc-text, .tk-about { text-wrap: pretty; }
 }
 
@@ -216,9 +218,9 @@
 }
 .hero-marquee-track span::after {
   content: "★";
+  font-family: system-ui, sans-serif;   /* DM Mono has a very small star of its own */
   display: inline-block;
   margin-left: 40px;
-  font-style: normal;
   color: var(--c-accent);
   font-size: 14px;
   vertical-align: middle;
@@ -466,13 +468,13 @@
   --ndl: calc((1 - var(--ad)) * 170ms);
   position: absolute; inset: 0;
   display: grid; place-items: center;
-  font: italic 500 12px/1 var(--font-display);
+  font: 500 11.5px/1 var(--font-mono);
   letter-spacing: 0;
   opacity: calc(1 - var(--ad));
   transform: translateY(calc(var(--d) * 105%)) scale(calc(1 - .3 * var(--ad)));
   transition: transform var(--nd) var(--pj-ease) var(--ndl), opacity var(--nd) ease var(--ndl);
 }
-@media (min-width: 768px) { .pj-num { font-size: 13px; } }
+@media (min-width: 768px) { .pj-num { font-size: 12.5px; } }
 
 /* ---------- Projects ---------- */
 .pj-projects { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 2; }
@@ -579,28 +581,29 @@
 /* ---------- Info typography ---------- */
 .pj-label {
   display: flex; align-items: center; gap: 10px;
-  font: italic 400 14.5px/1.4 var(--font-display);
-  letter-spacing: -0.005em;
+  font: 500 12.5px/1.6 var(--font-mono);
+  letter-spacing: -0.02em;
   color: var(--c-ink-3);
 }
 .pj-label-rule { width: 22px; height: 1px; background: var(--c-line-2); flex-shrink: 0; }
 .pj-title {
   margin-top: 12px;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(30px, 3.4vw, 58px);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-size: clamp(26px, 2.7vw, 46px);
+  text-wrap: balance;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
   color: var(--c-ink);
 }
 /* Long names (e.g. "… Human Resource Management System") step down a size */
-.pj-title[data-long] { font-size: clamp(26px, 2.5vw, 42px); line-height: 1.05; }
-/* Role(s), in the small-label italic, directly under the title */
+.pj-title[data-long] { font-size: clamp(22px, 2vw, 34px); line-height: 1.14; }
+/* Role(s), directly under the title */
 .pj-roles {
   display: flex; flex-wrap: wrap; align-items: baseline;
   column-gap: 10px; row-gap: 4px;
   margin-top: 12px;
-  font: italic 400 15.5px/1.4 var(--font-display);
+  font: 600 14.5px/1.4 var(--font-sans);
   letter-spacing: -0.005em;
   color: var(--c-accent-ink);
 }
@@ -641,7 +644,7 @@
   padding: 3px 9px;
   border: 1px solid var(--c-line);
   border-radius: 6px;
-  font-size: 11.5px; font-weight: 500; line-height: 1.5;
+  font: 500 11px/1.55 var(--font-mono); letter-spacing: -0.02em;
   color: var(--c-ink-2);
   cursor: default;
   transition: border-color .2s ease, color .2s ease, transform .2s ease;
@@ -655,7 +658,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   display: inline-flex; align-items: center; gap: 8px;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--c-line-2);
-  font-size: 14px; font-weight: 500;
+  font-size: 14px; font-weight: 600;
   color: var(--c-ink);
   transition: color .2s ease, border-color .2s ease;
 }
@@ -692,8 +695,8 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   .pj-proj { max-width: none; flex-direction: row; align-items: center; gap: 22px; }
   .pj-shot { flex: 0 0 36%; min-width: 0; }
   .pj-info { flex: 1; min-width: 0; }
-  .pj-label { font-size: 13px; }
-  .pj-title, .pj-title[data-long] { margin-top: 3px; font-size: 21px; line-height: 1.08; }
+  .pj-label { font-size: 11.5px; }
+  .pj-title, .pj-title[data-long] { margin-top: 3px; font-size: 18px; line-height: 1.2; }
   .pj-roles { margin-top: 4px; font-size: 14px; }
   .pj-summary {
     display: -webkit-box;
@@ -705,7 +708,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   }
   .pj-did { margin-top: 6px; font-size: 12.5px; line-height: 1.4; }
   .pj-tech { margin-top: 7px; gap: 4px; }
-  .pj-pill { padding: 1px 6px; font-size: 11px; }
+  .pj-pill { padding: 1px 6px; font-size: 10.5px; }
   .pj-cta { margin-top: 7px; }
   .pj-link { font-size: 13px; padding-bottom: 2px; }
 }
@@ -718,7 +721,8 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   max-width: 1680px;
   padding: 0 var(--pj-pad-r) 0 var(--pj-pad-l);
   display: none; justify-content: space-between; align-items: center;
-  font: italic 400 14px/1 var(--font-display);
+  font: 500 12.5px/1 var(--font-mono);
+  letter-spacing: -0.02em;
   color: var(--c-ink-3);
   pointer-events: none;
 }
@@ -845,17 +849,17 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .sc-head { min-width: 0; }
 .sc-kicker {
   display: flex; align-items: center; gap: 10px;
-  font: italic 400 14px/1.3 var(--font-display);
+  font: 500 12.5px/1.45 var(--font-mono);
   color: var(--c-ink-2);
   white-space: nowrap;
 }
 .sc-title {
   margin-top: 3px;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(18px, 1.8vw, 25px);
+  font-weight: 600;
+  font-size: clamp(16px, 1.5vw, 21px);
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
   color: var(--c-ink);
   text-wrap: balance;
 }
@@ -874,7 +878,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   display: inline-flex; align-items: center; gap: 9px;
   min-height: 40px;
   padding: 0 2px 0 6px;
-  font: italic 400 15px/1 var(--font-display);
+  font: 600 14px/1 var(--font-sans);
   color: var(--c-ink);
   transition: color .2s ease;
 }
@@ -882,7 +886,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   padding: 3px 5px;
   border: 1px solid var(--c-line-2);
   border-radius: 4px;
-  font: italic 400 12.5px/1 var(--font-display);
+  font: 500 11px/1 var(--font-mono);
   color: var(--c-ink-2);
 }
 .sc-close-icon { display: none; }
@@ -1011,15 +1015,16 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .sc-label {
   display: flex; align-items: center; gap: 10px;
   margin-bottom: 12px;
-  font: italic 400 15px/1.3 var(--font-display);
+  font: 600 15px/1.3 var(--font-display);
   letter-spacing: -0.005em;
-  color: var(--c-ink-2);
+  color: var(--c-ink);
 }
 .sc-label::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
 .sc-lead {
-  font-family: var(--font-display);
-  font-size: clamp(21px, 2.1vw, 28px);
-  line-height: 1.32;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(19px, 1.8vw, 24px);
+  line-height: 1.42;
   letter-spacing: -0.015em;
   color: var(--c-ink);
   text-wrap: pretty;
@@ -1043,7 +1048,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   padding: 11px 0;
   border-bottom: 1px solid var(--c-line);
 }
-.sc-facts dt { font: italic 400 14px/1.4 var(--font-display); color: var(--c-ink-2); }
+.sc-facts dt { font: 400 13.5px/1.4 var(--font-sans); color: var(--c-ink-2); }
 .sc-facts dd { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--c-ink); }
 .sc-tech { display: flex; flex-wrap: wrap; gap: 6px; }
 .sc-links { display: flex; flex-wrap: wrap; gap: 14px 22px; }
@@ -1060,14 +1065,15 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   text-align: left;
   transition: background-color .3s ease;
 }
-.sc-next-label { grid-column: 1; font: italic 400 14px/1.3 var(--font-display); color: var(--c-ink-2); }
+.sc-next-label { grid-column: 1; font: 400 13.5px/1.35 var(--font-sans); color: var(--c-ink-2); }
 .sc-next-title {
   grid-column: 1;
   margin-top: 4px;
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.6vw, 36px);
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-size: clamp(19px, 2.1vw, 29px);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
   transition: color .25s ease;
 }
 .sc-next-arrow {
@@ -1139,23 +1145,23 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 }
 .rv-head { min-width: 0; margin-right: auto; }
 .rv-kicker {
-  font: italic 400 14px/1.2 var(--font-display);
+  font: 500 12.5px/1.35 var(--font-mono);
   color: var(--c-ink-2);
   white-space: nowrap;
 }
 .rv-headline { display: flex; align-items: baseline; gap: 12px; margin-top: 3px; min-width: 0; }
 .rv-title {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 600;
+  font-size: clamp(17px, 1.45vw, 20px);
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
   color: var(--c-ink);
   white-space: nowrap;
 }
 .rv-meta {
   display: inline-flex; align-items: center; gap: 12px;
-  font: italic 400 14px/1 var(--font-display);
+  font: 400 13.5px/1 var(--font-sans);
   color: var(--c-ink-2);
   white-space: nowrap;
 }
@@ -1175,7 +1181,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .rv-btn { width: 32px; }
 .rv-value {
   min-width: 50px; padding: 0 4px;
-  font: italic 400 14.5px/1 var(--font-display);
+  font: 500 12.5px/1 var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--c-ink-2);
   white-space: nowrap;
@@ -1189,7 +1195,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   display: inline-flex; align-items: center; gap: 7px;
   padding-bottom: 3px;
   border-bottom: 1.5px solid currentColor;
-  font-size: 13.5px; font-weight: 600;
+  font-size: 13.5px; font-weight: 700;
   color: var(--c-ink);
   white-space: nowrap;
   transition: color .2s ease;
@@ -1275,7 +1281,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   padding: min(24%, 200px) 24px 24px;   /* message in the upper part, in view */
   background: var(--c-bg);
   text-align: center;
-  font: italic 400 15.5px/1.5 var(--font-display);
+  font: 400 15px/1.55 var(--font-sans);
   color: var(--c-ink-2);
 }
 .rv-ghost a { color: var(--c-ink); border-bottom: 1px solid currentColor; transition: color .2s ease; }
@@ -1396,23 +1402,22 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 }
 .site-name {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 19px;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  font-size: 18.5px;
+  letter-spacing: -0.005em;
   color: var(--c-ink);
   white-space: nowrap;
   transition: color .2s ease;
 }
 .site-name:hover { color: var(--c-accent); }
-/* Header text reads as a byline in the headline's italic */
+/* Header text beside the name */
 .site-role,
 .site-status,
 .site-jump,
 .site-menu {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 15.5px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
   line-height: 1;
   letter-spacing: -0.005em;
   color: var(--c-ink-2);
@@ -1443,7 +1448,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .site-jump { display: none; align-items: center; gap: 8px; transition: color .2s ease; }
 .site-jump:hover { color: var(--c-ink); }
 .site-jump kbd {
-  font: italic 400 12.5px/1 var(--font-display);
+  font: 500 11px/1 var(--font-mono);
   padding: 3px 5px;
   border: 1px solid var(--c-line);
   border-radius: 4px;
@@ -1454,7 +1459,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   display: inline-flex; align-items: center; gap: 7px;
   padding-bottom: 3px;
   border-bottom: 1.5px solid currentColor;
-  font-size: 13.5px; font-weight: 600;
+  font-size: 13.5px; font-weight: 700;
   color: var(--c-ink);
   transition: color .2s ease;
 }
@@ -1513,8 +1518,8 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 }
 .rmenu-icon svg { transition: transform .3s var(--ease-soft); }
 .rmenu-text { display: grid; gap: 3px; min-width: 0; }
-.rmenu-title { font: 600 14px/19px var(--font-sans); letter-spacing: -0.005em; }
-.rmenu-desc { font: italic 400 14px/1.35 var(--font-display); color: var(--c-ink-2); }
+.rmenu-title { font: 700 14px/19px var(--font-sans); letter-spacing: -0.005em; }
+.rmenu-desc { font: 400 13px/1.4 var(--font-sans); color: var(--c-ink-2); }
 .rmenu-sep { height: 1px; margin: 3px 12px; background: var(--c-line); }
 .rmenu-item:hover, .rmenu-item:focus-visible { background: var(--c-bg-2); }
 .rmenu-item:hover .rmenu-icon, .rmenu-item:focus-visible .rmenu-icon { color: var(--c-accent-ink); }
@@ -1579,14 +1584,15 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .mnav[data-open] .mnav-list a { opacity: 1; transform: none; }
 .mnav-list a[aria-current] { color: var(--c-accent); }
 .mnav-num {
-  font: italic 400 14px/1 var(--font-display);
+  font: 500 12.5px/1 var(--font-mono);
   color: var(--c-ink-3);
 }
 .mnav-label {
   font-family: var(--font-display);
-  font-size: clamp(32px, 9vw, 46px);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  font-size: clamp(27px, 7.6vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 .mnav-foot {
   margin-top: auto;
@@ -1594,7 +1600,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 14px 20px;
 }
-.mnav-resume { font-size: 14px; font-weight: 600; color: var(--c-ink); border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+.mnav-resume { font-size: 14px; font-weight: 700; color: var(--c-ink); border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
 
 /* =========================================================
    SIDE RAIL (≥ 1024px)
@@ -1648,7 +1654,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   border: 1px solid var(--c-line);
   border-radius: 6px;
   background: var(--c-bg);
-  font: italic 400 14px/1 var(--font-display);
+  font: 600 13px/1 var(--font-sans);
   color: var(--c-ink);
   white-space: nowrap;
   pointer-events: none;
@@ -1661,24 +1667,22 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 .rail-link:focus-visible .rail-tip { opacity: 1; transform: translate(0, -50%); }
 
 /* =========================================================
-   HERO — one typographic voice, three roles
-     display   Fraunces at its display optical size (opsz 144): high
-               stroke contrast; the italic carries the emphasis
-     body      DM Sans for the lede, buttons and links; weight for emphasis
-     labels    Fraunces italic at text size, sentence case: the status
-               line, stat labels, the index number
+   HERO
+     display   Fredoka SemiBold; the accent colour carries the emphasis
+     body      Nunito for the greeting, lede, buttons, links and studio labels
+     accent    DM Mono for the marquee
    ========================================================= */
 .hero {
   --hero-display: var(--font-display);
   --hero-body: var(--font-sans);
-  --hero-size: clamp(42px, 12.4vw, 76px);
+  --hero-size: clamp(34px, 11vw, 68px);
   --hero-ease: cubic-bezier(.2,.8,.2,1);
   padding-bottom: 24px;
 }
 
 .hero-eyebrow {
   margin: 0 0 18px;
-  font: italic 400 18px/1.4 var(--hero-display);
+  font: 400 16.5px/1.5 var(--hero-body);
   letter-spacing: -0.005em;
   color: var(--c-ink-2);
 }
@@ -1686,17 +1690,16 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
 /* Headline */
 .hero-title {
   font-family: var(--hero-display);
-  font-weight: 400;
+  font-weight: 600;
   font-size: var(--hero-size);
-  font-variation-settings: "opsz" 144;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   color: var(--c-ink);
 }
 .hero-title em {
   display: block;
-  font-style: italic;
+  font-style: normal;
   color: var(--c-accent-ink);
 }
 
@@ -1715,7 +1718,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   padding: 0 24px;
   border: 1px solid var(--c-line-2);
   border-radius: 999px;
-  font: 500 15px/1 var(--hero-body);
+  font: 600 15px/1 var(--hero-body);
   color: var(--c-ink);
   transition: translate .25s var(--hero-ease), color .2s ease, background-color .2s ease,
               border-color .2s ease;
@@ -1745,7 +1748,7 @@ button.pj-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offse
   display: inline-flex; align-items: center; gap: 6px;
   padding: 3px 0;
   border-bottom: 1px solid var(--c-line-2);
-  font: 500 14px/1.2 var(--hero-body);
+  font: 600 14px/1.2 var(--hero-body);
   color: var(--c-ink-2);
   transition: color .2s ease, border-color .2s ease;
 }
@@ -1774,7 +1777,7 @@ html[data-site-loading] .hero-intro { animation-play-state: paused; }
 html[data-site-loading] :is(.scene-canvas, .st-fallback) { transition: none; }
 
 @media (min-width: 900px) {
-  .hero { --hero-size: clamp(44px, min(5vw, 9.6vh), 92px); }
+  .hero { --hero-size: clamp(40px, min(4.4vw, 8.4vh), 80px); }
   .hero-scene {
     display: flex; align-items: center;
     /* The marquee stays in view under the studio */
@@ -1787,7 +1790,7 @@ html[data-site-loading] :is(.scene-canvas, .st-fallback) { transition: none; }
     pointer-events: none;
   }
   .hero-intro > * { pointer-events: auto; }
-  .hero-eyebrow { margin-bottom: clamp(14px, 2.2vh, 24px); font-size: clamp(17px, 1.35vw, 22px); }
+  .hero-eyebrow { margin-bottom: clamp(14px, 2.2vh, 24px); font-size: clamp(16px, 1.2vw, 20px); }
   .hero-lede { margin-top: clamp(16px, 2.6vh, 28px); font-size: clamp(16px, 1.2vw, 20px); }
   .hero-btn { margin-top: clamp(20px, 3.4vh, 36px); }
 }
@@ -1927,12 +1930,12 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 .st-note-text {
   position: absolute; left: 0; top: 0;
   color: var(--note-page);
-  font: italic 400 clamp(14px, 4vw, 16px)/1.25 var(--hero-display);
+  font: 600 clamp(13.5px, 3.7vw, 15px)/1.32 var(--hero-body);
   white-space: pre;
   opacity: 0;
   translate: 0 var(--note-rise);
 }
-@media (min-width: 900px) { .st-note-text { font-size: clamp(15px, .54vw + 8.7px, 19px); } }
+@media (min-width: 900px) { .st-note-text { font-size: clamp(14px, .5vw + 7.8px, 17.5px); } }
 .st-note-words span { transition: color .5s; }
 .st-note[data-ring] .st-note-words {
   text-decoration: underline 1.5px var(--c-accent);
@@ -1985,7 +1988,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
   margin: 0;
   white-space: nowrap;
   pointer-events: none;
-  font: italic 400 16px/1.3 var(--hero-display);
+  font: 600 15px/1.4 var(--hero-body);
 }
 .st-hail, .st-bubble {
   left: var(--av-head-x, 50%); top: var(--av-head-top, 30%);
@@ -2060,7 +2063,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 }
 .av-q {
   position: absolute; bottom: 2px;
-  font: italic 500 32px/1 var(--hero-display);
+  font: 600 30px/1 var(--hero-display);
   color: var(--c-accent);
   transform-origin: 50% 100%;
   animation: av-q-rise 1.9s ease-out infinite both;
@@ -2101,7 +2104,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 @keyframes av-marks-in { from { opacity: 0; } to { opacity: 1; } }
 .av-zzz span {
   position: absolute; left: 0; bottom: 0;
-  font: italic 400 15px/1 var(--hero-display);
+  font: 600 14px/1 var(--hero-display);
   color: var(--c-ink-3);
   animation: av-z-rise 3.9s ease-in-out infinite both;
 }
@@ -2109,7 +2112,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 .av-zzz span:nth-child(3) { font-size: 24px; color: var(--c-accent); animation-delay: 2.6s; }
 /* At the desk they rise in front of the dark code screen, so they are pale with a dark edge */
 .st-stage .av-zzz span {
-  font-size: 19px; font-weight: 500;
+  font-size: 18px;
   color: #eef4ff;
   text-shadow: 0 0 3px rgb(24 32 52 / .9), 0 1px 5px rgb(24 32 52 / .55);
 }
@@ -2635,7 +2638,8 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
   width: max-content;
   max-width: 150px;
   margin: 0;
-  font: italic 400 14px/1.3 var(--font-display);
+  font: 600 13.5px/1.35 var(--font-sans);
+  text-wrap: balance;
   color: var(--c-ink-2);
   text-align: right;
   opacity: 0;
@@ -2664,7 +2668,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
    MY TOOLKIT — a numbered directory beside one 3D object
    ========================================================= */
 .tk-container { max-width: 1360px; }
-.tk-accent { color: var(--c-accent-ink); font-style: italic; font-weight: inherit; }
+.tk-accent { color: var(--c-accent-ink); font-style: normal; font-weight: inherit; }
 .tk {
   --tk-rule: var(--c-line-2);
   display: grid;
@@ -2690,15 +2694,15 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
   padding: 13px 2px 14px 0;
   text-align: left;
 }
-.tk-number { font: 400 13px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--c-ink-3); }
+.tk-number { font: 500 12px/1 var(--font-mono); color: var(--c-ink-3); }
 .tk-name {
-  font: 400 clamp(32px, 1.1vw + 19px, 38px)/1.12 var(--font-display);
-  letter-spacing: -.02em;
+  font: 600 clamp(26px, 1vw + 14px, 31px)/1.37 var(--font-display);
+  letter-spacing: -.005em;
   color: var(--c-ink);
   transition: color .25s ease, translate .35s var(--ease-soft);
 }
-.tk-count { font: 400 15px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--c-ink-3); transition: color .25s ease; }
-.tk-row[data-open] .tk-name { color: var(--c-accent-ink); font-style: italic; }
+.tk-count { font: 500 13.5px/1 var(--font-mono); color: var(--c-ink-3); transition: color .25s ease; }
+.tk-row[data-open] .tk-name { color: var(--c-accent-ink); }
 .tk-row[data-open] :is(.tk-number, .tk-count) { color: var(--c-accent-ink); }
 @media (hover: hover) {
   .tk-row:not([data-open]) .tk-open:hover .tk-name { translate: 5px 0; }
@@ -2761,7 +2765,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
   .tk-tool:hover { color: var(--c-ink); }
   .tk-tool:hover .tk-logo { translate: 0 -2px; }
 }
-.tk-tool[aria-pressed="true"] { color: var(--c-accent-ink); font-weight: 500; }
+.tk-tool[aria-pressed="true"] { color: var(--c-accent-ink); font-weight: 600; }
 .tk-tool[aria-pressed="true"] .tk-tool-name { background-size: 100% 1.5px; }
 
 .tk-detail { min-height: 92px; margin-top: 10px; }
@@ -2769,11 +2773,11 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 @keyframes tk-say { from { opacity: 0; translate: 0 5px; } }
 .tk-about { margin: 0; max-width: 42ch; font-size: 16px; line-height: 1.5; color: var(--c-ink-2); }
 .tk-used { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; margin: 6px 0 0; }
-.tk-used-label { font: italic 400 15.5px/1.4 var(--font-display); color: var(--c-ink-3); }
+.tk-used-label { font: 400 15px/1.4 var(--font-sans); color: var(--c-ink-3); }
 .tk-project {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 4px 0;
-  font: 500 15px/1.35 var(--font-sans);
+  font: 600 15px/1.35 var(--font-sans);
   color: var(--c-ink);
   text-decoration: underline 1px color-mix(in oklab, currentColor 34%, transparent);
   text-underline-offset: 4px;
@@ -2799,7 +2803,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 .tk-still { animation: tk-say .4s ease both; }
 .tk-still figcaption {
   position: absolute; right: 0; bottom: 0;
-  font: italic 400 16px/1.3 var(--font-display); color: var(--c-ink-2);
+  font: 600 15px/1.4 var(--font-sans); color: var(--c-ink-2);
 }
 
 .tk-callout-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -2813,7 +2817,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 .tk-callout-text {
   position: absolute; left: 0; top: 0; margin: 0;
   width: max-content;
-  font: italic 400 clamp(15px, .5vw + 10px, 18px)/1.25 var(--font-display);
+  font: 600 clamp(14px, .4vw + 9px, 16px)/1.35 var(--font-sans);
   color: var(--c-ink);
   text-wrap: balance;
   opacity: 0;
@@ -2852,7 +2856,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 /* Short laptops: the whole directory has to fit under the header */
 @media (min-width: 900px) and (max-height: 760px) {
   .tk-container .section-header { margin-bottom: 34px; }
-  .tk-name { font-size: 32px; }
+  .tk-name { font-size: 26px; }
   .tk-open { padding: 9px 2px 10px 0; }
   .tk-tool { min-height: 32px; }
   .tk-panel-room { padding-bottom: 9px; }

@@ -19,9 +19,9 @@ module.exports = {
         'ember-soft': 'var(--c-ember-soft)',
       },
       fontFamily: {
-        // Both stacks are defined once, in globals.css (:root).
+        // The stacks are defined once, in globals.css (:root).
         sans:    ['var(--font-sans)'],
-        mono:    ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        mono:    ['var(--font-mono)'],
         display: ['var(--font-display)'],
       },
       borderRadius: {
@@ -30,7 +30,7 @@ module.exports = {
         'design-lg': 'var(--radius-l)',
       },
       animation: {
-        marquee:       'marquee 32s linear infinite',
+        marquee:       'marquee 60s linear infinite',
         'pulse-green': 'pulse-green 2s infinite',
         'fade-in':     'fade-in 0.2s',
         blink:         'blink 1s infinite',

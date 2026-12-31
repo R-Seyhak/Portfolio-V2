@@ -26,9 +26,9 @@ const QUIET = '#6d675e';
 const BLUE = '#1a63b8';
 const WASH = '#e9f0f8';
 const CODE = '#23262f';
-const SERIF = 'Fraunces, Georgia, serif';
-const SANS = '"DM Sans", system-ui, sans-serif';
-const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const DISPLAY = 'Fredoka, ui-rounded, system-ui, sans-serif';
+const SANS = 'Nunito, ui-rounded, system-ui, sans-serif';
+const MONO = '"DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 type Rect = readonly [x: number, y: number, width: number, height: number];
 interface Block {
@@ -43,18 +43,18 @@ const BLOCKS: Block[] = [
   { tag: '<section>', at: [8, 66, 1264, 726], label: [120, 752], outer: true },
   { tag: '<header>', at: [8, 6, 1264, 52], label: [560, 33] },
   { tag: '<nav>', at: [22, 262, 58, 276], label: [36, 566] },
-  { tag: '<h1>', at: [96, 236, 356, 152], label: [230, 312] },
-  { tag: '<p>', at: [96, 398, 300, 34], label: [320, 414] },
-  { tag: '<a>', at: [96, 446, 206, 62], label: [170, 478] },
-  { tag: '<div>', at: [476, 82, 780, 630], label: [830, 396] },
+  { tag: '<h1>', at: [96, 239, 412, 145], label: [250, 311] },
+  { tag: '<p>', at: [96, 390, 286, 34], label: [316, 407] },
+  { tag: '<a>', at: [96, 440, 206, 62], label: [170, 471] },
+  { tag: '<div>', at: [536, 82, 720, 630], label: [850, 396] },
 ];
 const COMPONENTS: Block[] = [
   { tag: '<TopBar />', at: [10, 6, 1260, 54], label: [560, 33] },
   { tag: '<LeftRail />', at: [18, 258, 66, 284], label: [40, 570] },
-  { tag: '<Hero />', at: [92, 186, 372, 360], label: [190, 186] },
-  { tag: '<StudioStage />', at: [476, 74, 792, 636], label: [800, 676] },
+  { tag: '<Hero />', at: [92, 192, 432, 364], label: [190, 192] },
+  { tag: '<StudioStage />', at: [536, 74, 732, 636], label: [820, 676] },
 ];
-const BUTTON: Rect = [104, 453, 190, 48];
+const BUTTON: Rect = [104, 447, 189, 48];
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** How far a beat that starts at `from` seconds has got, eased. */
@@ -91,7 +91,7 @@ export function createMonitorScreen(page: CanvasImageSource) {
     c.roundRect(x, y, w, h, r);
   };
   const tag = (c: CanvasRenderingContext2D, text: string, x: number, y: number, size = 27) => {
-    c.font = `600 ${size}px ${MONO}`;
+    c.font = `500 ${size}px ${MONO}`;
     c.textBaseline = 'middle';
     const width = c.measureText(text).width + size;
     c.fillStyle = BLUE;
@@ -192,16 +192,14 @@ export function createMonitorScreen(page: CanvasImageSource) {
       const at: Rect = [600, 118, 590, 540];
       sheet(under, over, at, '#ffffff', shown);
       over.textBaseline = 'alphabetic';
-      over.fillStyle = BLUE;
-      over.font = `italic 500 150px ${SERIF}`;
-      over.fillText('Aa', 646, 278);
-      over.fillStyle = INK;
-      over.font = `500 142px ${SANS}`;
-      over.fillText('Aa', 922, 276);
-      over.fillStyle = QUIET;
-      over.font = `500 32px ${SANS}`;
-      over.fillText('Fraunces', 650, 336);
-      over.fillText('DM Sans', 928, 336);
+      ([[`600 108px ${DISPLAY}`, 'Fredoka', BLUE], [`400 108px ${SANS}`, 'Nunito', INK], [`500 100px ${MONO}`, 'DM Mono', INK]] as const).forEach(([font, name, color], i) => {
+        over.fillStyle = color;
+        over.font = font;
+        over.fillText('Aa', 646 + i * 182, 268);
+        over.fillStyle = QUIET;
+        over.font = `600 28px ${SANS}`;
+        over.fillText(name, 650 + i * 182, 332);
+      });
       over.fillStyle = '#e4ddd2';
       over.fillRect(646, 376, 498, 3);
       ([[PAPER, 'bg'], [INK, 'ink'], [BLUE, 'accent']] as const).forEach(([color, name], i) => {
@@ -237,7 +235,7 @@ export function createMonitorScreen(page: CanvasImageSource) {
         round(under, [-bw / 2, -bh / 2, bw, bh], bh / 2);
         under.fill();
         under.fillStyle = '#ffffff';
-        under.font = `500 ${15.5 * grow}px ${SANS}`;
+        under.font = `600 ${15.5 * grow}px ${SANS}`;
         under.textAlign = 'center';
         under.textBaseline = 'middle';
         under.fillText('Explore my work  ↗', 0, 1);
@@ -253,7 +251,7 @@ export function createMonitorScreen(page: CanvasImageSource) {
       }
       over.save();
       // A little to the right, because the lifted layer is seen from the side.
-      over.translate(560 + (282 - 560) * glide, 650 + (482 - 650) * glide);
+      over.translate(560 + (282 - 560) * glide, 650 + (476 - 650) * glide);
       over.scale(3.1 - 0.35 * down, 3.1 - 0.35 * down);
       over.beginPath();
       [[0, 0], [0, 21], [5.4, 16.2], [9.2, 24.6], [12.8, 23], [9, 14.8], [16.2, 14.2]].forEach(([px, py], i) => (i ? over.lineTo(px, py) : over.moveTo(px, py)));
@@ -322,12 +320,11 @@ export function createMonitorScreen(page: CanvasImageSource) {
       sheet(under, over, [470, 128, 720, 540], '#ffffff', shown);
       over.textBaseline = 'alphabetic';
       over.fillStyle = INK;
-      over.font = `500 78px ${SERIF}`;
+      over.font = `600 76px ${DISPLAY}`;
       over.fillText('The things I', 524, 238);
       over.fillStyle = BLUE;
-      over.font = `italic 500 78px ${SERIF}`;
-      over.fillText('build with.', 524, 326);
-      ['font-display', 'font-medium', 'text-ink', 'leading-none', 'tracking-[-0.025em]'].reduce(
+            over.fillText('build with.', 524, 326);
+      ['font-display', 'font-semibold', 'text-ink', 'leading-[1.08]', 'tracking-[-0.015em]'].reduce(
         ([x, y], name, i) => {
           over.font = `500 32px ${MONO}`;
           const width = over.measureText(name).width + 40;

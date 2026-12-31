@@ -460,9 +460,9 @@ export function Projects() {
     <section id="projects" className="pt-[var(--section-y)] relative scene-band">
       <div className="section-container" style={{ maxWidth: 1680 }}>
         <div className="section-header relative" style={{ marginBottom: 0 }}>
-          <div className="font-display italic text-[15px] text-ink-3">/ 04 · work</div>
+          <div className="font-mono font-medium text-[13px] tracking-[-0.02em] text-ink-3">/ 04 · work</div>
           <div>
-            <h2 className="font-display font-medium text-ink tracking-[-0.025em] leading-none" style={{ fontSize: 'clamp(36px,5.5vw,64px)' }}>
+            <h2 className="font-display font-semibold text-ink tracking-[-0.015em] leading-[1.08]" style={{ fontSize: 'clamp(27px,min(8.4vw,2.2vw + 22px),54px)' }}>
               Things I've<br />actually shipped.
             </h2>
             <p className="mt-3.5 max-w-[560px] text-ink-2 text-[15px] leading-relaxed">
