@@ -2153,6 +2153,8 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
   --ab-tilt: -3.2deg;
   position: relative;
   padding: var(--section-y) 0;
+  /* On a phone the avatar's box reaches past the screen, and must not widen the page */
+  overflow-x: clip;
 }
 .ab-container { max-width: 1360px; }
 
@@ -2305,6 +2307,7 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 @media (min-width: 900px) {
   .ab-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    /* The gap leaves room for the avatar to bring its chair round the photograph */
     column-gap: clamp(76px, 9.6vw, 156px);
     /* The outer rows share the spare height, so the copy is centred on the photograph */
     grid-template-rows: 1fr auto auto auto auto 1fr;
@@ -2403,8 +2406,76 @@ html:not([data-theme="dark"]) .st-note[data-arrow="dusk"] { --note-arrow-blue: #
 .ab-aside > span[data-turned] { animation: ab-aside .45s var(--ab-ease) both; }
 @keyframes ab-aside { from { opacity: 0; translate: 0 5px; } }
 
+/* The small avatar and its chair, by the print's corner. --ab-m is one metre of its scene, as a
+   share of the print's width. The box and its place come from FRAME and CORNER in
+   perch.config.ts: .86 left, .9 right, 1.1 up and .5 down, .2 in from the corner. */
+.ab-prints { --ab-m: 41%; }
+.ab-perch {
+  position: absolute; bottom: 0; right: calc(-.7 * var(--ab-m));
+  width: calc(1.76 * var(--ab-m)); aspect-ratio: 1.76 / 1.6;
+  margin-bottom: calc(-.511 * var(--ab-m));
+  pointer-events: none;
+}
+.ab-perch-view, .ab-perch-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ab-perch-still { animation: ab-fade .6s ease both; }
+/* Its shadow falls on the paper, so it lies under the canvas and tilts with the print */
+.ab-shade {
+  position: absolute; right: 0; bottom: 0; z-index: -2;
+  width: 52%; aspect-ratio: 1.1;
+  transform-origin: 100% 100%; rotate: var(--ab-tilt);
+  background: radial-gradient(24% 32% at 82% 86%, oklch(24% .02 260 / .3), transparent);
+  opacity: 0;
+  transition: opacity .5s ease;
+  pointer-events: none;
+}
+.ab-shade[data-on] { opacity: 1; }
+.ab-perch-hit {
+  position: absolute; left: 34.5%; right: 32.5%; top: 19%; bottom: 3%;
+  padding: 0; border: 0; border-radius: 999px;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.ab-perch-hit:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 2px; }
+/* What it says, on a slip of the same paper as the print */
+.ab-says {
+  --ab-tail: 34px;
+  position: absolute; right: 35%; bottom: 88%;
+  margin: 0;
+  white-space: nowrap;
+}
+.ab-says span {
+  position: relative; display: block;
+  padding: 8px 12px 9px;
+  border-radius: 5px;
+  background: #fbf8f1;
+  box-shadow: 0 0 0 1px oklch(30% .02 85 / .09), 0 8px 18px -12px oklch(30% .02 85 / .45);
+  color: oklch(27% .02 260);
+  font: 600 13px/1.4 var(--font-sans);
+  transform-origin: 80% 100%;
+  animation: ab-says 3.8s var(--ab-ease) both;
+}
+.ab-says span::after {
+  content: ""; position: absolute; right: var(--ab-tail); top: calc(100% - .5px);
+  width: 11px; height: 9px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 72% 100%);
+}
+/* On a phone it moves out over the margin, clear of the portrait's chin */
+@media (max-width: 639.98px) {
+  .ab-says { --ab-tail: 74px; right: 15%; }
+}
+@keyframes ab-says {
+  0% { opacity: 0; translate: 3px 7px; scale: .97; }
+  7%, 93% { opacity: 1; translate: none; scale: none; }
+  100% { opacity: 0; translate: 0 -3px; }
+}
+@keyframes ab-fade { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .ab-break[data-jolt] :is(.ab-letter, .ab-again path), .ab-aside > span[data-turned] { animation: none; }
+  .ab-break[data-jolt] :is(.ab-letter, .ab-again path), .ab-aside > span[data-turned], .ab-says span, .ab-perch-still { animation: none; }
+  .ab-shade { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

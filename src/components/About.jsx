@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO } from '../data.js';
 import { useSiteRevealed } from './loader/loaderClient';
+import { PerchAvatar } from './perch/PerchAvatar';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -21,10 +22,11 @@ const ASIDES = ['Professional on paper.', 'Usually debugging something.', 'Rarel
  * screen. Hidden states only apply under [data-anim], which is set here, so the
  * section is complete without JavaScript or with reduced motion.
  *
- * Returns the section's ref.
+ * Returns the section's ref, and whether the photograph has started to appear.
  */
 function useEntrance() {
   const rootRef = useRef(null);
+  const [photoShown, setPhotoShown] = useState(false);
   const siteRevealed = useSiteRevealed();
 
   useEffect(() => {
@@ -47,6 +49,7 @@ function useEntrance() {
       const ready = img ? img.decode().catch(() => {}) : Promise.resolve();
       ready.then(() => {
         block.setAttribute('data-in', '');
+        if (img) setPhotoShown(true);
       });
     };
     const io = new IntersectionObserver((entries) => {
@@ -67,18 +70,20 @@ function useEntrance() {
     return () => io.disconnect();
   }, [siteRevealed]);
 
-  return rootRef;
+  return [rootRef, photoShown];
 }
 
 export function About() {
   const { person, projects, skills } = PORTFOLIO;
-  const rootRef = useEntrance();
+  const [rootRef, photoShown] = useEntrance();
+  const avatarRef = useRef(null);
   const [aside, setAside] = useState(0);
   const nextAside = (e) => {
     if (e.pointerType === 'mouse') setAside((i) => i + 1);
   };
   const jolt = (e) => {
     e.currentTarget.setAttribute('data-jolt', '');
+    avatarRef.current?.fret();
   };
   const settle = (e) => {
     if (e.animationName === 'ab-redraw') e.currentTarget.removeAttribute('data-jolt');
@@ -137,6 +142,7 @@ export function About() {
                 </div>
                 <i className="ab-corner" aria-hidden="true" />
               </div>
+              <PerchAvatar ref={avatarRef} photoShown={photoShown} />
               <p className="ab-aside" aria-hidden="true">
                 <span key={aside} data-turned={aside > 0 || undefined}>{ASIDES[aside % ASIDES.length]}</span>
                 <svg viewBox="0 0 64 60">
