@@ -4,10 +4,15 @@ import type { RefObject } from 'react';
 interface InViewOptions {
   rootMargin?: string;
   threshold?: number;
-  /** Stay true after the first intersection. */
+  /** Stay true after the first intersection, however brief. */
   once?: boolean;
 }
 
+/**
+ * Whether an element is on screen. On a busy page the browser hands over several changes at
+ * once, oldest first, so a quick trip away and back arrives as "left, returned". Only the last
+ * one is true now. Going by the first would leave the 3D switched off in plain sight.
+ */
 export function useInView<T extends Element>(
   ref: RefObject<T>,
   { rootMargin = '0px', threshold = 0, once = false }: InViewOptions = {},
@@ -22,9 +27,10 @@ export function useInView<T extends Element>(
       return;
     }
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setInView(entry.isIntersecting);
-        if (once && entry.isIntersecting) observer.disconnect();
+      (changes) => {
+        const now = once ? changes.some((change) => change.isIntersecting) : changes[changes.length - 1].isIntersecting;
+        setInView(now);
+        if (once && now) observer.disconnect();
       },
       { rootMargin, threshold },
     );

@@ -276,7 +276,8 @@ function useProjectSteps(count, titles, reduced) {
 
     update();
     const io = new IntersectionObserver(
-      ([entry]) => { listen(entry.isIntersecting); schedule(); },
+      // Changes can arrive several at once, oldest first: only the last is true now.
+      (changes) => { listen(changes[changes.length - 1].isIntersecting); schedule(); },
       { rootMargin: '100% 0px 100% 0px' }
     );
     io.observe(R.track);

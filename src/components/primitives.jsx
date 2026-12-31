@@ -81,7 +81,8 @@ export function useReveal() {
     if (!ref.current) return;
     const el = ref.current;
     const io = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { el.classList.add("in"); io.disconnect(); } },
+      // Changes can arrive several at once: any sighting counts, not just the first in the list.
+      (changes) => { if (changes.some((c) => c.isIntersecting)) { el.classList.add("in"); io.disconnect(); } },
       { threshold: 0.1 }
     );
     io.observe(el);
@@ -97,7 +98,9 @@ export function useActiveSection(ids) {
       const el = document.getElementById(id);
       if (!el) return null;
       const io = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActive(id); },
+        // Changes can arrive several at once, oldest first. Only the last is true now: going by
+        // any of them, a section already left could take the highlight from the one on screen.
+        (changes) => { if (changes[changes.length - 1].isIntersecting) setActive(id); },
         { rootMargin: "-40% 0px -55% 0px" }
       );
       io.observe(el);

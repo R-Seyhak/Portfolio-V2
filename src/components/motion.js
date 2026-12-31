@@ -84,7 +84,10 @@ export function useLiveWhileVisible() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => el.toggleAttribute('data-live', e.isIntersecting));
+    // Changes can arrive several at once, oldest first: only the last is true now.
+    const io = new IntersectionObserver((changes) => {
+      el.toggleAttribute('data-live', changes[changes.length - 1].isIntersecting);
+    });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -164,9 +167,10 @@ export function useTimeline() {
     update();                            // mark what's already on screen first…
     root.setAttribute('data-anim', '');  // …so only entries below the fold start hidden
 
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting === listening) return;
-      listening = e.isIntersecting;
+    const io = new IntersectionObserver((changes) => {
+      const now = changes[changes.length - 1].isIntersecting;   // oldest first: only the last is true now
+      if (now === listening) return;
+      listening = now;
       window[listening ? 'addEventListener' : 'removeEventListener']('scroll', schedule, { passive: true });
       window[listening ? 'addEventListener' : 'removeEventListener']('resize', schedule, { passive: true });
       schedule();
