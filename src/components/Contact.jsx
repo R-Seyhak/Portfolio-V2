@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import emailjs from '@emailjs/browser';
 import { PORTFOLIO } from '../data.js';
 import { useReveal, Icon, cn } from './primitives.jsx';
@@ -9,6 +9,17 @@ import { useLiveWhileVisible } from './motion.js';
 const SERVICE_ID  = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 const PUBLIC_KEY  = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+
+/**
+ * This year, filled in by the browser. The page is built ahead of time, so a year written into it
+ * goes stale on 1 January. React then finds text it didn't expect and rebuilds the whole page,
+ * which leaves the loading screen stuck at 0%.
+ */
+function ThisYear() {
+  const [year, setYear] = useState(null);
+  useEffect(() => setYear(new Date().getFullYear()), []);
+  return year && `${year} `;
+}
 
 /** A small folded-paper plane beside the heading; it takes off when a message is sent. */
 function PaperPlane({ flying }) {
@@ -228,7 +239,7 @@ export function Contact() {
             </div>
           </div>
           <div className="mt-10 pt-5 border-t border-line flex justify-between flex-wrap gap-2 text-[13px] text-ink-3">
-            <span>© {new Date().getFullYear()} Rith Seyhak · All rights reserved</span>
+            <span>© <ThisYear />Rith Seyhak · All rights reserved</span>
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">3D model created with Meshy – CC BY 4.0</a>
             <span>Built with care · Phnom Penh, KH</span>
           </div>
