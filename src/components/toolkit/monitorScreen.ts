@@ -25,6 +25,8 @@ const INK = '#1d1a16';
 const QUIET = '#6d675e';
 const BLUE = '#1a63b8';
 const WASH = '#e9f0f8';
+/** The same wash, thin enough to see the page through. */
+const TINT = 'rgba(26, 99, 184, .1)';
 const CODE = '#23262f';
 const DISPLAY = 'Fredoka, ui-rounded, system-ui, sans-serif';
 const SANS = 'Nunito, ui-rounded, system-ui, sans-serif';
@@ -40,13 +42,13 @@ interface Block {
   outer?: true;
 }
 const BLOCKS: Block[] = [
-  { tag: '<section>', at: [8, 66, 1264, 726], label: [120, 752], outer: true },
+  { tag: '<section>', at: [8, 66, 1264, 726], label: [40, 752], outer: true },
   { tag: '<header>', at: [8, 6, 1264, 52], label: [560, 33] },
   { tag: '<nav>', at: [22, 262, 58, 276], label: [36, 566] },
-  { tag: '<h1>', at: [96, 239, 412, 145], label: [250, 311] },
-  { tag: '<p>', at: [96, 390, 286, 34], label: [316, 407] },
-  { tag: '<a>', at: [96, 440, 206, 62], label: [170, 471] },
-  { tag: '<div>', at: [536, 82, 720, 630], label: [850, 396] },
+  { tag: '<h1>', at: [96, 239, 412, 145], label: [424, 239] },
+  { tag: '<p>', at: [96, 390, 286, 34], label: [420, 407] },
+  { tag: '<a>', at: [96, 440, 206, 62], label: [322, 471] },
+  { tag: '<div>', at: [536, 82, 720, 630], label: [900, 688] },
 ];
 const COMPONENTS: Block[] = [
   { tag: '<TopBar />', at: [10, 6, 1260, 54], label: [560, 33] },
@@ -67,6 +69,8 @@ const beat = (time: number, from: number, length: number) => {
 const LENGTH: Record<ScreenView, number> = {
   page: 2.1, structure: 1, style: 0.9, press: 1.9, types: 0.9, components: 1, project: 0.5, files: 0.9, classes: 0.9,
 };
+/** How long a view takes to come off the page again, in seconds. */
+const CLEARING = 0.3;
 
 export function createMonitorScreen(page: CanvasImageSource) {
   const surface = () => {
@@ -84,6 +88,8 @@ export function createMonitorScreen(page: CanvasImageSource) {
   let project: CanvasImageSource | null = null;
   let view: ScreenView = 'page';
   let time = 0;
+  /** How long the view has been coming off the page, or null while it stays. */
+  let clearing: number | null = null;
   let drawn = false;
 
   const round = (c: CanvasRenderingContext2D, [x, y, w, h]: Rect, r: number) => {
@@ -126,6 +132,13 @@ export function createMonitorScreen(page: CanvasImageSource) {
     over.fillStyle = fill;
     round(over, at, 24);
     over.fill();
+  };
+
+  /** The page, paled a little so that what is marked on it stands out. */
+  const paled = (c: CanvasRenderingContext2D) => {
+    c.drawImage(page, 0, 0, WIDTH, HEIGHT);
+    c.fillStyle = 'rgba(250, 248, 243, .35)';
+    c.fillRect(0, 0, WIDTH, HEIGHT);
   };
 
   /** Structure first, then each block takes its styling, and the page is whole. */
@@ -177,11 +190,10 @@ export function createMonitorScreen(page: CanvasImageSource) {
   const paint: Record<ScreenView, (under: CanvasRenderingContext2D, over: CanvasRenderingContext2D) => void> = {
     page: (under) => build(under),
     structure: (under, over) => {
-      under.fillStyle = PAPER;
-      under.fillRect(0, 0, WIDTH, HEIGHT);
+      paled(under);
       BLOCKS.forEach(({ tag: name, at, label, outer }, i) => {
         under.globalAlpha = over.globalAlpha = beat(time, i * 0.07, 0.35);
-        outline(under, at, outer ? null : WASH, 4);
+        outline(under, at, outer ? null : TINT, 4);
         tag(over, name, label[0], label[1], 29);
       });
     },
@@ -281,9 +293,7 @@ export function createMonitorScreen(page: CanvasImageSource) {
       ]);
     },
     components: (under, over) => {
-      under.drawImage(page, 0, 0, WIDTH, HEIGHT);
-      under.fillStyle = 'rgba(250, 248, 243, .35)';
-      under.fillRect(0, 0, WIDTH, HEIGHT);
+      paled(under);
       COMPONENTS.forEach(({ tag: name, at, label }, i) => {
         // The outlines stay on what they mark, and only the names lift off the page.
         under.globalAlpha = over.globalAlpha = beat(time, i * 0.13, 0.35);
@@ -352,6 +362,16 @@ export function createMonitorScreen(page: CanvasImageSource) {
       context.clearRect(0, 0, WIDTH, HEIGHT);
     }
     paint[view](under, over);
+    if (clearing !== null) {
+      // The page itself never goes: it comes back through what was marked on it.
+      const gone = beat(clearing, 0, CLEARING);
+      under.globalAlpha = over.globalAlpha = gone;
+      under.drawImage(page, 0, 0, WIDTH, HEIGHT);
+      over.globalCompositeOperation = 'destination-out';
+      over.fillStyle = INK;
+      over.fillRect(0, 0, WIDTH, HEIGHT);
+      over.globalCompositeOperation = 'source-over';
+    }
     base.texture.needsUpdate = true;
     layer.texture.needsUpdate = true;
   };
@@ -363,8 +383,15 @@ export function createMonitorScreen(page: CanvasImageSource) {
     show(next: ScreenView, still = false) {
       view = next;
       time = still ? LENGTH[next] : 0;
+      clearing = null;
       drawn = false;
     },
+    /** Takes the view off again, and leaves the whole page as it was. */
+    clear() {
+      clearing = 0;
+      drawn = false;
+    },
+    /** What is on the screen, which is still the old view while that is being cleared. */
     get view() {
       return view;
     },
@@ -375,6 +402,16 @@ export function createMonitorScreen(page: CanvasImageSource) {
     },
     advance(seconds: number) {
       if (drawn) return;
+      if (clearing !== null) {
+        clearing = Math.min(CLEARING, clearing + seconds);
+        draw();
+        if (clearing < CLEARING) return;
+        view = 'page';
+        time = LENGTH.page;
+        clearing = null;
+        drawn = true;
+        return;
+      }
       time = Math.min(LENGTH[view], time + seconds);
       draw();
       drawn = time >= LENGTH[view];

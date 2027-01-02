@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PART_SPEED } from '../toolkit.config';
 import { VIEW_OF, createMonitorScreen } from '../monitorScreen';
+import type { ScreenView } from '../monitorScreen';
 import { createAction, damp, litPicture, partOf, prepareModel } from './toolkitObject';
 import type { Model, ToolkitObject } from './toolkitObject';
 
@@ -27,7 +28,8 @@ export function createMonitor({ scene: root, animations }: Model, page: HTMLImag
   const head = partOf<THREE.Object3D>(root, 'MonitorHead');
 
   let awake = 0;
-  let shown: string | null | undefined;
+  /** The view it was last asked for, or undefined until it wakes up. */
+  let shown: ScreenView | undefined;
   let asked = false;
 
   return {
@@ -41,8 +43,12 @@ export function createMonitor({ scene: root, animations }: Model, page: HTMLImag
       }
       if (current && action > 0.3) {
         const view = VIEW_OF[focus ?? ''] ?? 'page';
-        if (shown === undefined || view !== picture.view) picture.show(view, reduced);
-        shown = focus;
+        if (view !== shown) {
+          // The page is only put together when the monitor arrives. After that it stays, and views come and go on it.
+          if (view === 'page' && shown !== undefined) picture.clear();
+          else picture.show(view, reduced);
+          shown = view;
+        }
         if (view === 'project' && !asked) {
           asked = true;
           new THREE.ImageLoader().loadAsync(PROJECT_IMAGE).then((image) => {
